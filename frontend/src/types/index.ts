@@ -190,3 +190,9 @@ export interface ResearchGroupDetail extends ResearchGroup {
     employees: Employee[];
     direction_equipment?: Equipment[];
 }
+
+export interface FeedbackData {
+  name: string;
+  email: string;
+  message: string;
+}

@@ -7,6 +7,10 @@ from core.models import Keyword
 from research.serializers import ResearchDirectionSerializer
 from publications.serializers import PublicationListSerializer
 from core.serializers import KeywordSerializer
+from .models import SiteSettings
+from .serializers import FeedbackSerializer
+from django.core.mail import send_mail
+from django.conf import settings
 
 @api_view(['GET'])
 def home_view(request):
@@ -35,3 +39,43 @@ def home_view(request):
         'latest_publications': pubs_serializer.data,
         'top_keywords': keywords_serializer.data,
     })
+
+
+@api_view(['POST'])
+def feedback_view(request):
+    """Обработка формы обратной связи"""
+    serializer = FeedbackSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    # Получаем список получателей из настроек сайта
+    site_settings = SiteSettings.objects.first()
+    recipients = []
+    
+    if site_settings and site_settings.feedback_emails:
+        # Разбиваем строку по запятым и убираем пробелы
+        recipients = [email.strip() for email in site_settings.feedback_emails.split(',') if email.strip()]
+
+    # Если в админке ничего не задано, отправляем на дефолтный email из settings.py
+    if not recipients:
+        recipients = [settings.DEFAULT_FROM_EMAIL]
+
+    name = serializer.validated_data['name']
+    user_email = serializer.validated_data['email']
+    message_text = serializer.validated_data['message']
+
+    subject = f"Сообщение с сайта НПЛ ИПЭПТ от {name}"
+    message_body = f"Имя отправителя: {name}\nEmail для ответа: {user_email}\n\nСообщение:\n{message_text}"
+
+    try:
+        send_mail(
+            subject=subject,
+            message=message_body,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=recipients,
+            fail_silently=False,
+        )
+        return Response({"message": "Сообщение успешно отправлено!"}, status=200)
+    except Exception as e:
+        # В продакшене лучше логировать ошибку, а пользователю возвращать общий текст
+        print(f"Ошибка отправки email: {e}") 
+        return Response({"error": "Произошла ошибка при отправке сообщения. Попробуйте позже."}, status=500)

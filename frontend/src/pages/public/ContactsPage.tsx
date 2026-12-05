@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { teamApi } from '../../api/services/team';
 import { ContactCard } from '../../components/ContactCard';
 import type { Employee } from '../../types';
+import { FeedbackForm } from '../../components/FeedbackForm';
 
 export function ContactsPage() {
   const [contacts, setContacts] = useState<Employee[]>([]);
@@ -43,6 +44,16 @@ export function ContactsPage() {
           <p className="text-gray-400 text-sm mt-2">Пожалуйста, обратитесь через общую форму обратной связи.</p>
         </div>
       )}
+      {/* Секция формы обратной связи */}
+      <section className="mt-16 pt-12 border-t border-gray-200">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl font-bold text-primary mb-2">Напишите нам</h2>
+          <p className="text-gray-600">
+            Если вас нет в списке контактных лиц, но вы хотите связаться с лабораторией, используйте форму ниже.
+          </p>
+        </div>
+        <FeedbackForm />
+      </section>
     </div>
   );
 }

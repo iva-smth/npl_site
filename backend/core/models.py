@@ -13,6 +13,12 @@ class SiteSettings(models.Model):
     social_telegram = models.URLField("Telegram", blank=True)
     updated_at = models.DateTimeField("Дата обновления", auto_now=True)
 
+    feedback_emails = models.TextField(
+        "Emails для формы обратной связи", 
+        blank=True, 
+        help_text="Введите email-адреса получателей через запятую (например: admin@tpu.ru, lab@tpu.ru)"
+    )
+
     class Meta:
         verbose_name = "Настройки сайта"
         verbose_name_plural = "Настройки сайта"

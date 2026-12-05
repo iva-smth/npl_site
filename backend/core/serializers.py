@@ -26,3 +26,9 @@ class KeywordSerializer(serializers.ModelSerializer):
         model = Keyword
         fields = ['id', 'word', 'count']
         read_only_fields = ['count']
+
+class FeedbackSerializer(serializers.Serializer):
+    """Сериализатор для формы обратной связи"""
+    name = serializers.CharField(max_length=100, required=True)
+    email = serializers.EmailField(required=True)
+    message = serializers.CharField(max_length=2000, required=True)
