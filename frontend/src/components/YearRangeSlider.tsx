@@ -73,9 +73,12 @@ export function YearRangeSlider({
     range: onRangeChange,
   });
 
-  boundsRef.current = { min, max };
-  propsRef.current = { yearFrom, yearTo };
-  callbacksRef.current = { from: onYearFromChange, to: onYearToChange, range: onRangeChange };
+  // Обновляем рефы в эффекте, чтобы не нарушать правила React 19
+  useEffect(() => {
+    boundsRef.current = { min, max };
+    propsRef.current = { yearFrom, yearTo };
+    callbacksRef.current = { from: onYearFromChange, to: onYearToChange, range: onRangeChange };
+  }, [min, max, yearFrom, yearTo, onYearFromChange, onYearToChange, onRangeChange]);
 
   /* ---------- синхронизация с внешним состоянием (URL) ---------- */
   useEffect(() => {
@@ -86,10 +89,12 @@ export function YearRangeSlider({
   }, [yearFrom, yearTo, min, max]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFromText(String(values.from));
   }, [values.from]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setToText(String(values.to));
   }, [values.to]);
 

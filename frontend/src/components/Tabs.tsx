@@ -59,16 +59,12 @@ export function Tabs({ children }: TabsProps) {
 }
 
 // Исправлено: используем правильное имя поля 'value' и префикс '_' для подавления предупреждения
-function TabsTrigger({ value: _value, children }: TabsTriggerProps) {
+function TabsTrigger({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 TabsTrigger.displayName = 'TabsTrigger';
 
-function TabsContent({ value: _value, children }: TabsContentProps) {
+function TabsContent({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 TabsContent.displayName = 'TabsContent';
-
-// Привязываем подкомпоненты к основному компоненту
-Tabs.Trigger = TabsTrigger;
-Tabs.Content = TabsContent;

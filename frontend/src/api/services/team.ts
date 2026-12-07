@@ -3,7 +3,7 @@ import type { Employee, EmployeeDetail } from '../../types';
 import type { PaginatedResponse } from '../../types/api';
 
 export const teamApi = {
-  getAll: (params?: { direction?: number; group?: number; search?: string }) => 
+  getAll: (params?: { direction?: number; group?: number; search?: string; page?: number }) =>
     apiClient.get<PaginatedResponse<Employee>>('/employees/', { params }),
   
   getById: (id: number) => 
