@@ -200,14 +200,5 @@ STATICFILES_DIRS = [
 
 
 # --- Настройки Email ---
-# Для локальной разработки: выводим письма в консоль (терминал), где запущен Django
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-
-# Для продакшена раскомментируйте и настройте SMTP (например, Яндекс или Mail.ru):
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.yandex.ru'
-# EMAIL_PORT = 465
-# EMAIL_USE_SSL = True
-# EMAIL_HOST_USER = 'your_email@yandex.ru'
-# EMAIL_HOST_PASSWORD = 'your_app_password' # Используйте пароль приложения, а не от аккаунта!
-# DEFAULT_FROM_EMAIL = 'your_email@yandex.ru'
+# Используем кастомный backend, который читает настройки из БД
+EMAIL_BACKEND = 'core.email_backend.DynamicEmailBackend'
