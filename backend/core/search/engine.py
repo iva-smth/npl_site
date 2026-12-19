@@ -51,6 +51,8 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
 
     # === Ступень 2: варианты раскладки ===
     variants = get_layout_variants(q, max_variants=6)
+    layout_variants_to_try = []  # Сохраняем варианты для fuzzy search
+    
     for variant in variants:
         if variant == q:
             continue
@@ -64,6 +66,8 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
                 match_type='layout',
                 is_approximate=False,
             )
+        # Сохраняем вариант для последующего fuzzy search
+        layout_variants_to_try.append((variant, v_norm))
 
     # === Ступень 3: поиск по коду (буквы + цифры) ===
     if config.enable_code_search:
@@ -93,7 +97,8 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
                 is_approximate=True,
             )
 
-    # === Ступень 5: fuzzy через pg_trgm (НОВАЯ) ===
+    # === Ступень 5: fuzzy через pg_trgm ===
+    # Сначала пробуем оригинальный запрос
     qs = _fuzzy_search(queryset, q_norm, config, threshold=0.3)
     if qs.exists():
         return SearchResult(
@@ -103,6 +108,18 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
             match_type='fuzzy',
             is_approximate=True,
         )
+    
+    # Если не нашли, пробуем варианты раскладки через fuzzy
+    for variant, v_norm in layout_variants_to_try:
+        qs = _fuzzy_search(queryset, v_norm, config, threshold=0.3)
+        if qs.exists():
+            return SearchResult(
+                queryset=qs,
+                query=query,
+                used_query=variant,
+                match_type='fuzzy',
+                is_approximate=True,
+            )
 
     # Ничего не найдено
     return SearchResult(
