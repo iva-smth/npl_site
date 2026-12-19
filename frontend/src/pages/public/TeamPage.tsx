@@ -1,86 +1,104 @@
-// src/pages/public/TeamPage.tsx
-import { useEffect, useMemo, useState } from 'react';
-import { teamApi } from '../../api/services/team';
+// frontend/src/pages/public/TeamPage.tsx
+import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { directionsApi } from '../../api/services/directions';
 import { EmployeeCard } from '../../components/EmployeeCard';
 import { TeamFilterTree } from '../../components/TeamFilterTree';
 import { SearchHint } from '../../components/SearchHint';
-import { useFuzzySearch } from '../../hooks/useFuzzySearch';
-import type { FuzzyKey } from '../../hooks/useFuzzySearch';
-import { fetchAllPages } from '../../utils/fetchAllPages';
-import { getSearchVariants } from '../../utils/keyboardLayout';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { Employee, ResearchDirection } from '../../types';
 
-// На уровне модуля: стабильная ссылка → индекс Fuse не пересобирается зря
-const SEARCH_KEYS: FuzzyKey[] = [
-  { name: 'full_name', weight: 0.6 },
-  { name: 'position_title', weight: 0.2 },
-  { name: 'direction_title', weight: 0.1 },
-  { name: 'group_title', weight: 0.1 },
-];
-
 export function TeamPage() {
-  const [allEmployees, setAllEmployees] = useState<Employee[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Читаем параметры из URL
+  const searchParam = searchParams.get('search') || '';
+  const directionParam = searchParams.get('direction');
+  const groupParam = searchParams.get('group');
+
   const [directions, setDirections] = useState<ResearchDirection[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [selectedDirId, setSelectedDirId] = useState<number | null>(null);
-  const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Загрузка данных ОДИН раз — дальше всё локально
-  useEffect(() => {
-    let cancelled = false;
-
-    Promise.all([
-      directionsApi.getAll(),
-      fetchAllPages<Employee>((page) => teamApi.getAll({ page })),
-    ])
-      .then(([dirRes, employees]) => {
-        if (cancelled) return;
-        if (dirRes.data?.results) setDirections(dirRes.data.results);
-        setAllEmployees(employees);
-      })
-      .catch((err) => console.error('Ошибка загрузки команды:', err))
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Фильтр по структуре — локально
-  const filteredByStructure = useMemo(() => {
-    if (selectedGroupId) return allEmployees.filter((e) => e.group === selectedGroupId);
-    if (selectedDirId) return allEmployees.filter((e) => e.direction === selectedDirId);
-    return allEmployees;
-  }, [allEmployees, selectedDirId, selectedGroupId]);
-
-  // Умный поиск: раскладка + опечатки. Мгновенный, debounce не нужен.
-  const { results, usedQuery, isApproximate } = useFuzzySearch<Employee>({
-    items: filteredByStructure,
+  // Умный поиск через сервер
+  const {
+    data: searchData,
+    loading: searchLoading,
     query: searchQuery,
-    keys: SEARCH_KEYS,
-    threshold: 0.35,
+    setQuery: setSearchQuery,
+  } = useSmartSearch<Employee>({
+    endpoint: '/employees/search/',
+    initialQuery: searchParam,
   });
 
+  // Фильтры (из URL)
+  const selectedDirId = directionParam ? Number(directionParam) : null;
+  const selectedGroupId = groupParam ? Number(groupParam) : null;
+
+  // Загрузка направлений
+  useEffect(() => {
+    directionsApi
+      .getAll()
+      .then((res) => {
+        if (res.data?.results) setDirections(res.data.results);
+      })
+      .catch((err) => console.error('Ошибка загрузки направлений:', err))
+      .finally(() => setLoading(false));
+  }, []);
+
+  // Синхронизация поиска с URL
+  useEffect(() => {
+    const currentSearch = searchParams.get('search') || '';
+    if (currentSearch !== searchQuery) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (searchQuery) next.set('search', searchQuery);
+        else next.delete('search');
+        return next;
+      });
+    }
+  }, [searchQuery, searchParams, setSearchParams]);
+
+  // Фильтрация результатов поиска по структуре (локально)
+  const filteredResults = useMemo(() => {
+    if (!searchData?.results) return [];
+    let list = searchData.results;
+
+    if (selectedGroupId) {
+      list = list.filter((e) => e.group === selectedGroupId);
+    } else if (selectedDirId) {
+      list = list.filter((e) => e.direction === selectedDirId);
+    }
+
+    return list;
+  }, [searchData, selectedDirId, selectedGroupId]);
+
+  // Обновление URL при смене фильтров
+  const updateFilter = useCallback(
+    (key: string, value: string | null) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
+
   const handleDirSelect = (id: number | null) => {
-    setSelectedDirId(id);
-    setSelectedGroupId(null);
+    updateFilter('direction', id ? String(id) : null);
+    updateFilter('group', null);
   };
 
   const handleGroupSelect = (dirId: number, groupId: number) => {
-    setSelectedDirId(dirId);
-    setSelectedGroupId(groupId);
+    updateFilter('direction', String(dirId));
+    updateFilter('group', String(groupId));
   };
 
   const handleMobileSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     if (val === 'all') {
-      setSelectedDirId(null);
-      setSelectedGroupId(null);
+      handleDirSelect(null);
     } else if (val.startsWith('group-')) {
       const gId = Number(val.split('-')[1]);
       const parentDir = directions.find((d) => d.groups?.some((g) => g.id === gId));
@@ -90,12 +108,9 @@ export function TeamPage() {
     }
   };
 
-  const layoutHint = getSearchVariants(searchQuery)[1];
-
   return (
     <div className="container mx-auto px-4 py-8 min-h-screen">
       <h1 className="text-3xl font-bold mb-8 text-primary">Команда лаборатории</h1>
-
       <div className="flex flex-col lg:flex-row gap-8">
         {/* ЛЕВАЯ КОЛОНКА */}
         <aside className="w-full lg:w-1/4 shrink-0">
@@ -105,8 +120,8 @@ export function TeamPage() {
                 selectedGroupId
                   ? `group-${selectedGroupId}`
                   : selectedDirId
-                    ? `dir-${selectedDirId}`
-                    : 'all'
+                  ? `dir-${selectedDirId}`
+                  : 'all'
               }
               onChange={handleMobileSelect}
               className="w-full p-3 border rounded-lg bg-white focus:ring-2 focus:ring-primary outline-none shadow-sm"
@@ -173,35 +188,26 @@ export function TeamPage() {
 
           <SearchHint
             query={searchQuery}
-            usedQuery={usedQuery}
-            isApproximate={isApproximate}
+            usedQuery={searchData?.used_query || null}
+            isApproximate={searchData?.is_approximate || false}
             onReset={() => setSearchQuery('')}
           />
 
-          {loading ? (
+          {loading || searchLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 animate-pulse min-h-[400px]">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="h-80 bg-gray-100 rounded-xl" />
               ))}
             </div>
-          ) : results.length > 0 ? (
+          ) : filteredResults.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {results.map((emp) => (
+              {filteredResults.map((emp) => (
                 <EmployeeCard key={emp.id} employee={emp} />
               ))}
             </div>
           ) : (
             <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300 min-h-[400px] flex flex-col items-center justify-center gap-2">
               <p className="text-gray-500 text-lg">Сотрудники не найдены</p>
-              {layoutHint && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery(layoutHint)}
-                  className="text-sm text-primary hover:underline"
-                >
-                  Искать «{layoutHint}»
-                </button>
-              )}
             </div>
           )}
         </main>

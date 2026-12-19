@@ -34,6 +34,8 @@ class Publication(models.Model):
     doi = models.CharField("DOI", max_length=100, blank=True)
     link = models.URLField("Ссылка на ресурс", blank=True)
     pdf_file = models.FileField("PDF файл", upload_to='publications/', blank=True, null=True)
+
+    search_text = models.TextField("Текст для поиска", blank=True, editable=False)
     
     created_at = models.DateTimeField("Дата добавления", auto_now_add=True)
 

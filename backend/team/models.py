@@ -60,6 +60,8 @@ class Employee(models.Model):
         related_name='employees',
         verbose_name="Рабочая группа"
     )
+
+    search_text = models.TextField("Текст для поиска", blank=True, editable=False)
     
     created_at = models.DateTimeField("Дата добавления", auto_now_add=True)
     updated_at = models.DateTimeField("Дата обновления", auto_now=True)

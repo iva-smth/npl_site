@@ -6,6 +6,7 @@ from .serializers import PublicationListSerializer, PublicationDetailSerializer
 from .filters import PublicationFilter
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from core.search import smart_search, PUBLICATION_SEARCH_CONFIG
 
 
 class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
@@ -35,3 +36,35 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
         """Возвращает список доступных лет для фильтра"""
         years = Publication.objects.values_list('year', flat=True).distinct().order_by('-year')
         return Response(list(years))
+
+    @action(detail=False, methods=['get'], url_path='search')
+    def search(self, request):
+        """Умный поиск публикаций."""
+        query = request.query_params.get('q', '').strip()
+        qs = self.get_queryset()
+        result = smart_search(qs, query, PUBLICATION_SEARCH_CONFIG)
+
+        page = self.paginate_queryset(result.queryset)
+        if page is not None:
+            serializer = self.get_serializer(page, many=True)
+            paginated = self.get_paginated_response(serializer.data)
+            return Response({
+                'query': result.query,
+                'used_query': result.used_query,
+                'match_type': result.match_type,
+                'is_approximate': result.is_approximate,
+                'count': paginated.data['count'],
+                'next': paginated.data.get('next'),
+                'previous': paginated.data.get('previous'),
+                'results': paginated.data['results'],
+            })
+
+        serializer = self.get_serializer(result.queryset, many=True)
+        return Response({
+            'query': result.query,
+            'used_query': result.used_query,
+            'match_type': result.match_type,
+            'is_approximate': result.is_approximate,
+            'count': result.queryset.count(),
+            'results': serializer.data,
+        })

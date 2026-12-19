@@ -205,3 +205,14 @@ export interface ResearchGroupDetail extends ResearchGroup {
     employees: Employee[];
     direction_equipment?: Equipment[];
 }
+
+export interface SmartSearchResponse<T> {
+  query: string;
+  used_query: string | null;
+  match_type: 'exact' | 'layout' | 'code' | 'multiword' | null;
+  is_approximate: boolean;
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
+}

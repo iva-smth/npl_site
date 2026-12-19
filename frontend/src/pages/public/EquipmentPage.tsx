@@ -1,22 +1,14 @@
 // frontend/src/pages/public/EquipmentPage.tsx
-import { useEffect, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { apiClient } from '../../api/client';
+import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
+import { equipmentApi } from '../../api/services/equipment';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
+import { SearchHint } from '../../components/SearchHint';
 import type {
   Equipment,
   EquipmentCategory,
   EquipmentDirectionWithGroups,
 } from '../../types';
-import { useFuzzySearch } from '../../hooks/useFuzzySearch';
-import type { FuzzyKey } from '../../hooks/useFuzzySearch';
-import { SearchHint } from '../../components/SearchHint';
-
-// На уровне модуля: стабильная ссылка → индекс Fuse не пересобирается
-const SEARCH_KEYS: FuzzyKey[] = [
-  { name: 'title', weight: 0.7 },
-  { name: 'description', weight: 0.2 },
-  { name: 'category.title', weight: 0.1 },
-];
 
 // ============================================================
 // Дерево категорий (локальный компонент)
@@ -26,6 +18,7 @@ interface CategoryTreeProps {
   onSelect: (id: number | null) => void;
   selectedId: number | null;
 }
+
 function CategoryTree({ categories, onSelect, selectedId }: CategoryTreeProps) {
   if (!Array.isArray(categories)) return null;
   return (
@@ -65,6 +58,7 @@ interface DirectionTreeProps {
   onDirChange: (id: number | null) => void;
   onGroupChange: (dirId: number, groupId: number) => void;
 }
+
 function DirectionTree({
   directions,
   selectedDirId,
@@ -128,30 +122,41 @@ function DirectionTree({
 // Основная страница
 // ============================================================
 export function EquipmentPage() {
-  const [allEquipment, setAllEquipment] = useState<Equipment[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Читаем параметры из URL
+  const searchParam = searchParams.get('search') || '';
+  const categoryParam = searchParams.get('category');
+  const directionParam = searchParams.get('direction');
+  const groupParam = searchParams.get('group');
+
   const [categories, setCategories] = useState<EquipmentCategory[]>([]);
   const [directions, setDirections] = useState<EquipmentDirectionWithGroups[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadingFilters, setLoadingFilters] = useState(true);
 
-  // Фильтры
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
-  const [selectedDirId, setSelectedDirId] = useState<number | null>(null);
-  const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  // Умный поиск через сервер
+  const {
+    data: searchData,
+    loading: searchLoading,
+    query: searchQuery,
+    setQuery: setSearchQuery,
+  } = useSmartSearch<Equipment>({
+    endpoint: '/equipment/search/',
+    initialQuery: searchParam,
+  });
 
-  // 1. Загрузка ВСЕХ данных один раз
+  // Фильтры (из URL)
+  const selectedCategoryId = categoryParam ? Number(categoryParam) : null;
+  const selectedDirId = directionParam ? Number(directionParam) : null;
+  const selectedGroupId = groupParam ? Number(groupParam) : null;
+
+  // Загрузка фильтров
   useEffect(() => {
     Promise.all([
-      apiClient.get<Equipment[]>('/equipment/?page_size=1000'),
-      apiClient.get<EquipmentCategory[]>('/equipment-categories/'),
-      apiClient.get<EquipmentDirectionWithGroups[]>('/equipment/filter-options/'),
+      equipmentApi.getCategories(),
+      equipmentApi.getFilterOptions(),
     ])
-      .then(([equipRes, catRes, dirRes]) => {
-        if (Array.isArray(equipRes.data)) {
-          setAllEquipment(equipRes.data);
-        } else if (equipRes.data && typeof equipRes.data === 'object' && 'results' in equipRes.data) {
-          setAllEquipment((equipRes.data as any).results);
-        }
+      .then(([catRes, dirRes]) => {
         if (Array.isArray(catRes.data)) setCategories(catRes.data);
         else if (catRes.data && typeof catRes.data === 'object' && 'results' in catRes.data) {
           setCategories((catRes.data as any).results);
@@ -159,19 +164,34 @@ export function EquipmentPage() {
         if (Array.isArray(dirRes.data)) setDirections(dirRes.data);
       })
       .catch((err) => console.error('Ошибка загрузки фильтров:', err))
-      .finally(() => setLoading(false));
+      .finally(() => setLoadingFilters(false));
   }, []);
 
-  // 2. Фильтрация по структуре (локально)
-  const filteredByStructure = useMemo(() => {
-    let list = allEquipment;
+  // Синхронизация поиска с URL
+  useEffect(() => {
+    const currentSearch = searchParams.get('search') || '';
+    if (currentSearch !== searchQuery) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (searchQuery) next.set('search', searchQuery);
+        else next.delete('search');
+        return next;
+      });
+    }
+  }, [searchQuery, searchParams, setSearchParams]);
+
+  // Фильтрация результатов поиска по структуре (локально)
+  const filteredResults = useMemo(() => {
+    if (!searchData?.results) return [];
+    let list = searchData.results;
+
     if (selectedGroupId) {
       list = list.filter((e) => e.group === selectedGroupId);
     } else if (selectedDirId) {
       list = list.filter((e) => e.direction === selectedDirId);
     }
+
     if (selectedCategoryId !== null) {
-      // Фильтр по категории и её подкатегориям
       const getCategoryIds = (catId: number): number[] => {
         const ids = [catId];
         const cat = categories.find((c) => c.id === catId);
@@ -185,47 +205,56 @@ export function EquipmentPage() {
       const categoryIds = getCategoryIds(selectedCategoryId);
       list = list.filter((e) => e.category && categoryIds.includes(e.category.id));
     }
+
     return list;
-  }, [allEquipment, selectedDirId, selectedGroupId, selectedCategoryId, categories]);
+  }, [searchData, selectedDirId, selectedGroupId, selectedCategoryId, categories]);
 
-  // 3. Умный поиск: раскладка + опечатки (локально, мгновенно)
-  const { results: equipmentList, usedQuery, isApproximate } = useFuzzySearch<Equipment>({
-    items: filteredByStructure,
-    query: searchQuery,
-    keys: SEARCH_KEYS,
-    threshold: 0.5,
-  });
+  // Обновление URL при смене фильтров
+  const updateFilter = useCallback(
+    (key: string, value: string | null) => {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      });
+    },
+    [setSearchParams]
+  );
 
-  // Хендлеры
-  const handleCategorySelect = (id: number | null) => setSelectedCategoryId(id);
+  const handleCategorySelect = (id: number | null) => {
+    updateFilter('category', id ? String(id) : null);
+  };
+
   const handleDirSelect = (id: number | null) => {
-    setSelectedDirId(id);
-    setSelectedGroupId(null);
+    updateFilter('direction', id ? String(id) : null);
+    updateFilter('group', null);
   };
+
   const handleGroupSelect = (dirId: number, groupId: number) => {
-    setSelectedDirId(dirId);
-    setSelectedGroupId(groupId);
+    updateFilter('direction', String(dirId));
+    updateFilter('group', String(groupId));
   };
 
-  // Вспомогательная функция поиска категории по ID в дереве
-  const findCategoryById = (cats: EquipmentCategory[], id: number): EquipmentCategory | null => {
-    for (const c of cats) {
-      if (c.id === id) return c;
-      if (c.children) {
-        const found = findCategoryById(c.children, id);
-        if (found) return found;
-      }
-    }
-    return null;
-  };
-
-  // Формируем массив активных фильтров для отображения
+  // Активные фильтры
   const activeFilters = useMemo(() => {
     const filters: Array<{ key: string; label: string; onClear: () => void }> = [];
+
     if (selectedCategoryId !== null) {
+      const findCategoryById = (cats: EquipmentCategory[], id: number): EquipmentCategory | null => {
+        for (const c of cats) {
+          if (c.id === id) return c;
+          if (c.children) {
+            const found = findCategoryById(c.children, id);
+            if (found) return found;
+          }
+        }
+        return null;
+      };
       const cat = findCategoryById(categories, selectedCategoryId);
-      if (cat) filters.push({ key: 'cat', label: `Категория: ${cat.title}`, onClear: () => setSelectedCategoryId(null) });
+      if (cat) filters.push({ key: 'cat', label: `Категория: ${cat.title}`, onClear: () => handleCategorySelect(null) });
     }
+
     if (selectedGroupId !== null) {
       const dir = directions.find((d) => d.id === selectedDirId);
       const group = dir?.groups.find((g) => g.id === selectedGroupId);
@@ -234,18 +263,19 @@ export function EquipmentPage() {
           key: 'group',
           label: `Группа: ${group.title}`,
           onClear: () => {
-            setSelectedGroupId(null);
-            setSelectedDirId(null);
+            handleDirSelect(null);
           },
         });
       }
     } else if (selectedDirId !== null) {
       const dir = directions.find((d) => d.id === selectedDirId);
-      if (dir) filters.push({ key: 'dir', label: `Направление: ${dir.title}`, onClear: () => { setSelectedDirId(null); setSelectedGroupId(null); } });
+      if (dir) filters.push({ key: 'dir', label: `Направление: ${dir.title}`, onClear: () => handleDirSelect(null) });
     }
+
     if (searchQuery) {
       filters.push({ key: 'search', label: `Поиск: «${searchQuery}»`, onClear: () => setSearchQuery('') });
     }
+
     return filters;
   }, [selectedCategoryId, selectedDirId, selectedGroupId, searchQuery, categories, directions]);
 
@@ -269,6 +299,7 @@ export function EquipmentPage() {
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
               />
             </div>
+
             {/* Направления и группы */}
             <div className="mb-6">
               <h4 className="font-semibold text-gray-900 mb-3 text-sm uppercase tracking-wider">Направления и группы</h4>
@@ -280,11 +311,12 @@ export function EquipmentPage() {
                 onGroupChange={handleGroupSelect}
               />
             </div>
+
             {/* Категории */}
             <div className="mb-4">
               <h4 className="font-semibold text-gray-900 mb-3 text-sm uppercase tracking-wider">Категории</h4>
               <button
-                onClick={() => setSelectedCategoryId(null)}
+                onClick={() => handleCategorySelect(null)}
                 className={`w-full text-left py-2 px-3 rounded-lg mb-2 transition-colors text-sm font-medium ${
                   selectedCategoryId === null
                     ? 'bg-primary text-white'
@@ -293,14 +325,14 @@ export function EquipmentPage() {
               >
                 Все категории
               </button>
-              {categories.length > 0 ? (
+              {loadingFilters ? (
+                <p className="text-gray-500 text-sm">Загрузка...</p>
+              ) : (
                 <CategoryTree
                   categories={categories}
                   onSelect={handleCategorySelect}
                   selectedId={selectedCategoryId}
                 />
-              ) : (
-                <p className="text-gray-500 text-sm">Загрузка...</p>
               )}
             </div>
           </div>
@@ -333,9 +365,8 @@ export function EquipmentPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setSelectedCategoryId(null);
-                  setSelectedDirId(null);
-                  setSelectedGroupId(null);
+                  handleCategorySelect(null);
+                  handleDirSelect(null);
                   setSearchQuery('');
                 }}
                 className="ml-1 px-3 py-1 text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-gray-100 rounded-full transition-colors"
@@ -348,17 +379,17 @@ export function EquipmentPage() {
           {/* Подсказка о раскладке / нечётком поиске */}
           <SearchHint
             query={searchQuery}
-            usedQuery={usedQuery}
-            isApproximate={isApproximate}
+            usedQuery={searchData?.used_query || null}
+            isApproximate={searchData?.is_approximate || false}
             onReset={() => setSearchQuery('')}
           />
 
-          {loading ? (
-            <div className="text-center py-10 text-gray-500">Загрузка оборудования...</div>
+          {searchLoading ? (
+            <div className="text-center py-10 text-gray-500">Поиск...</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {equipmentList.length > 0 ? (
-                equipmentList.map((item) => (
+              {filteredResults.length > 0 ? (
+                filteredResults.map((item) => (
                   <Link
                     key={item.id}
                     to={`/equipment/${item.slug}`}

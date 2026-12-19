@@ -6,7 +6,6 @@ import { PublicationCard } from '../../components/PublicationCard';
 import { PublicationFilters } from '../../components/PublicationFilters';
 import { SearchHint } from '../../components/SearchHint';
 import { useDebounce } from '../../hooks/useDebounce';
-import { searchWithVariants } from '../../utils/searchWithVariants';
 import type { PublicationList } from '../../types';
 import type { PaginatedResponse } from '../../types/api';
 
@@ -80,13 +79,11 @@ export function PublicationsPage() {
     if (pageParam) base.page = Number(pageParam);
     if (orderingParam) base.ordering = orderingParam;
 
-    searchWithVariants<PublicationList>(searchParam || '', (search) =>
-      publicationsApi.getAll(search ? { ...base, search } : base)
-    )
-      .then(({ data, usedQuery }) => {
+    publicationsApi.search(searchParam || '')
+      .then((res) => {
         if (cancelled) return;
-        setData(data);
-        setUsedQuery(usedQuery);
+        setData(res.data);
+        setUsedQuery(res.data.used_query);
       })
       .catch((err) => {
         if (!cancelled) console.error(err);
