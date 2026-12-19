@@ -1,5 +1,5 @@
 // frontend/src/pages/public/TeamPage.tsx
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { directionsApi } from '../../api/services/directions';
 import { EmployeeCard } from '../../components/EmployeeCard';
@@ -69,19 +69,6 @@ export function TeamPage() {
 
   // Фильтрация результатов поиска
   const filteredResults = searchData?.results || [];
-
-  // Обновление URL при смене фильтров
-  const updateFilter = useCallback(
-    (key: string, value: string | null) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      });
-    },
-    [setSearchParams]
-  );
 
   const handleDirSelect = (id: number | null) => {
     setSearchParams((prev) => {

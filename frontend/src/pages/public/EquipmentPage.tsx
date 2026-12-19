@@ -1,5 +1,5 @@
 // frontend/src/pages/public/EquipmentPage.tsx
-import { useEffect, useState, useMemo, useCallback } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/services/equipment';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -191,19 +191,6 @@ export function EquipmentPage() {
 
   // Фильтрация результатов поиска по структуре (локально)
   const filteredResults = searchData?.results || [];
-
-  // Обновление URL при смене фильтров
-  const updateFilter = useCallback(
-    (key: string, value: string | null) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        return next;
-      });
-    },
-    [setSearchParams]
-  );
 
   const handleCategorySelect = (id: number | null) => {
     setSearchParams((prev) => {

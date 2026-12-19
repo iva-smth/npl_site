@@ -15,10 +15,7 @@ class EquipmentCategorySerializer(serializers.ModelSerializer):
             return EquipmentCategorySerializer(children, many=True).data
         return []
 
-
-# === НОВЫЕ МИНИМАЛЬНЫЕ СЕРИАЛИЗАТОРЫ ДЛЯ ФИЛЬТРОВ ===
 class EquipmentDirectionMinimalSerializer(serializers.Serializer):
-    """Минимальный сериализатор направления для фильтров оборудования"""
     id = serializers.IntegerField()
     title = serializers.CharField()
     slug = serializers.CharField()
@@ -26,14 +23,12 @@ class EquipmentDirectionMinimalSerializer(serializers.Serializer):
 
 
 class EquipmentGroupMinimalSerializer(serializers.Serializer):
-    """Минимальный сериализатор группы для фильтров оборудования"""
     id = serializers.IntegerField()
     title = serializers.CharField()
     slug = serializers.CharField()
 
 
 class EquipmentSerializer(serializers.ModelSerializer):
-    """Сериализатор для оборудования"""
     category = EquipmentCategorySerializer(read_only=True)
     category_id = serializers.PrimaryKeyRelatedField(
         queryset=EquipmentCategory.objects.all(),
@@ -42,14 +37,14 @@ class EquipmentSerializer(serializers.ModelSerializer):
         required=False
     )
     image_url = serializers.SerializerMethodField()
-    # === НОВОЕ: отдаём название группы на фронт ===
+
     group_title = serializers.CharField(source='group.title', read_only=True, allow_null=True)
     direction_title = serializers.CharField(source='direction.title', read_only=True, allow_null=True)
 
     class Meta:
         model = Equipment
         fields = [
-            'id', 'title', 'slug', 'description', 'specs',
+            'id', 'title', 'slug', 'description', 'specs', 'doi',
             'image', 'image_url',
             'category', 'category_id',
             'direction', 'direction_title',

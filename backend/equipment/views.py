@@ -23,7 +23,6 @@ class EquipmentViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = 'slug'
 
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    # ✅ УБРАЛИ 'category' из filterset_fields, чтобы не конфликтовало с ручной логикой
     filterset_fields = ['direction', 'group']
     search_fields = ['title', 'description']
     ordering_fields = ['title', 'created_at']

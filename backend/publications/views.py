@@ -12,11 +12,10 @@ from core.search import smart_search, PUBLICATION_SEARCH_CONFIG
 class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = []
     lookup_field = 'slug'
-    
-    # ИЗМЕНЕНИЕ: используем кастомный FilterSet
+
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_class = PublicationFilter
-    
+
     search_fields = ['title', 'external_authors', 'authors_employees__full_name', 'doi', 'abstract']
     ordering_fields = ['year', 'title', 'created_at']
     ordering = ['-year', '-created_at']

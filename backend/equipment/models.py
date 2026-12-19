@@ -38,6 +38,7 @@ class Equipment(models.Model):
     description = models.TextField("Описание")
     specs = models.TextField("Технические характеристики", blank=True)
     image = models.ImageField("Фото", upload_to='equipment/', blank=True, null=True)
+    doi = models.CharField("DOI публикации", max_length=100, blank=True)
 
     # Связи
     category = models.ForeignKey(
@@ -55,7 +56,6 @@ class Equipment(models.Model):
         related_name='equipment',
         verbose_name="Направление"
     )
-    # === НОВОЕ ПОЛЕ: связь с рабочей группой ===
     group = models.ForeignKey(
         'research.ResearchGroup',
         on_delete=models.SET_NULL,

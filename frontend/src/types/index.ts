@@ -91,6 +91,7 @@ export interface Equipment {
     slug: string;
     description: string;
     specs: string;
+    doi: string;
     image_url: string | null;
     category: EquipmentCategory | null;
     direction: number | null;

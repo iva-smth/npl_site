@@ -26,7 +26,7 @@ class SearchResult:
     queryset: QuerySet
     query: str
     used_query: str | None = None
-    match_type: str | None = None  # exact | layout | code | multiword | fuzzy | None
+    match_type: str | None = None
     is_approximate: bool = False
 
 
@@ -34,7 +34,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
     """Каскадный поиск по конфигурации."""
     q = query.strip()
     if not q:
-        return SearchResult(queryset=queryset, query=query)
+        return SearchResult(queryset=queryset.distinct(), query=query)
 
     q_norm = normalize_text(q)
 
@@ -42,7 +42,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
     qs = _apply_icontains(queryset, config.exact_fields, q_norm)
     if qs.exists():
         return SearchResult(
-            queryset=qs,
+            queryset=qs.distinct(), 
             query=query,
             used_query=None,
             match_type='exact',
@@ -60,7 +60,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
         qs = _apply_icontains(queryset, config.exact_fields, v_norm)
         if qs.exists():
             return SearchResult(
-                queryset=qs,
+                queryset=qs.distinct(),
                 query=query,
                 used_query=variant,
                 match_type='layout',
@@ -77,7 +77,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
             qs = _match_code(queryset, config.code_fields or ['title'], letters, digits)
             if qs.exists():
                 return SearchResult(
-                    queryset=qs,
+                    queryset=qs.distinct(),
                     query=query,
                     used_query=q,
                     match_type='code',
@@ -90,7 +90,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
         qs = _match_all_words(queryset, config.exact_fields[:3], words)
         if qs.exists():
             return SearchResult(
-                queryset=qs,
+                queryset=qs.distinct(),
                 query=query,
                 used_query=q,
                 match_type='multiword',
@@ -102,9 +102,9 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
     qs = _fuzzy_search(queryset, q_norm, config, threshold=0.3)
     if qs.exists():
         return SearchResult(
-            queryset=qs,
+            queryset=qs.distinct(),
             query=query,
-            used_query=None,          # ← ИСПРАВЛЕНО: искали по оригиналу
+            used_query=None,
             match_type='fuzzy',
             is_approximate=True,
         )
@@ -114,11 +114,11 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
         qs = _fuzzy_search(queryset, v_norm, config, threshold=0.3)
         if qs.exists():
             return SearchResult(
-                queryset=qs,
+                queryset=qs.distinct(),
                 query=query,
-                used_query=variant,   # ← правильно: искали по конвертированному варианту
+                used_query=variant,
                 match_type='fuzzy',
-                is_approximate=True,
+                is_approximate=True
             )
 
     # Ничего не найдено
@@ -185,5 +185,3 @@ def _fuzzy_search(queryset: QuerySet, query: str, config: SearchConfig, threshol
     ).filter(
         similarity__gte=threshold
     ).order_by('-similarity')  # Сортируем по релевантности
-    
-    return qs

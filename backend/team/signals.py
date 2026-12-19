@@ -8,17 +8,16 @@ def update_employee_search_text(instance, **kwargs):
     """Обновляет search_text при сохранении Employee"""
     parts = [
         instance.full_name or '',
-        instance.bio or '',
     ]
     
-    # Добавляем связанные поля
-    if instance.position:
-        parts.append(instance.position.title)
-    if instance.direction:
-        parts.append(instance.direction.title)
-    if instance.group:
-        parts.append(instance.group.title)
-    
+    # Добавляем email только если он открыт
+    if instance.show_email and instance.email:
+        parts.append(instance.email)
+
+    # Добавляем телефон только если он открыт
+    if instance.show_phone and instance.phone:
+        parts.append(instance.phone)
+
     # Объединяем и сохраняем
     instance.search_text = ' '.join(filter(None, parts))
     Employee.objects.filter(pk=instance.pk).update(search_text=instance.search_text)

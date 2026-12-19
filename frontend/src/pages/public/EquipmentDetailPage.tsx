@@ -65,6 +65,23 @@ export function EquipmentDetailPage() {
               </p>
             </div>
           )}
+
+          {equipment.doi && (
+            <div className="mb-6">
+              <span className="text-sm text-gray-500 uppercase tracking-wide">DOI</span>
+              <p className="text-lg font-medium">
+                <a 
+                  href={`https://doi.org/${equipment.doi}`} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline break-all"
+                >
+                  {equipment.doi}
+                </a>
+              </p>
+            </div>
+          )}
+
           <div className="prose max-w-none mb-8">
             <h3 className="text-xl font-bold mb-2">Описание</h3>
             <p className="text-gray-700 whitespace-pre-line">{equipment.description}</p>
@@ -80,7 +97,7 @@ export function EquipmentDetailPage() {
         </div>
       </div>
 
-      {/* НОВАЯ СЕКЦИЯ: Сопутствующее оборудование */}
+      {/* Сопутствующее оборудование */}
       {equipment.related_equipment && equipment.related_equipment.length > 0 && (
         <section className="mt-16 pt-10 border-t border-gray-200">
           <h2 className="text-2xl font-bold text-gray-900 mb-6">Сопутствующее оборудование</h2>

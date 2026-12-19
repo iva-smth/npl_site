@@ -9,13 +9,8 @@ def update_publication_search_text(instance, **kwargs):
     parts = [
         instance.title or '',
         instance.abstract or '',
-        instance.external_authors or '',
         instance.doi or '',
     ]
-    
-    # Добавляем направление
-    if instance.direction:
-        parts.append(instance.direction.title)
     
     # Добавляем имена сотрудников-авторов
     for emp in instance.authors_employees.all():

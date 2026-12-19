@@ -8,16 +8,7 @@ def update_equipment_search_text(instance, **kwargs):
     """Обновляет search_text при сохранении Equipment"""
     parts = [
         instance.title or '',
-        instance.description or '',
     ]
-    
-    # Добавляем связанные поля
-    if instance.category:
-        parts.append(instance.category.title)
-    if instance.direction:
-        parts.append(instance.direction.title)
-    if instance.group:
-        parts.append(instance.group.title)
     
     # Извлекаем буквенно-цифровой код из title
     from core.search.normalizer import extract_codes_from_title

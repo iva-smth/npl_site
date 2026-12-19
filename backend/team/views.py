@@ -3,7 +3,6 @@ from rest_framework import viewsets, filters
 from django_filters.rest_framework import DjangoFilterBackend
 from .models import Employee
 from .serializers import EmployeeDetailSerializer, EmployeeSerializer
-from django.db.models import F
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from core.search import smart_search, EMPLOYEE_SEARCH_CONFIG
@@ -22,7 +21,7 @@ class EmployeeViewSet(viewsets.ReadOnlyModelViewSet):
         if self.action == 'retrieve':
             return EmployeeDetailSerializer
         return EmployeeSerializer
-        
+
     def get_queryset(self):
         return Employee.objects.select_related(
             'direction', 'group', 'position'

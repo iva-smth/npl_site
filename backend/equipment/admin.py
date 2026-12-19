@@ -9,7 +9,7 @@ class EquipmentCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Equipment)
 class EquipmentAdmin(admin.ModelAdmin):
-    list_display = ('title', 'category', 'direction', 'group', 'created_at')
+    list_display = ('title', 'category', 'direction', 'group', 'doi', 'created_at')
     list_filter = ('category', 'direction', 'group')
     search_fields = ('title', 'description')
     prepopulated_fields = {'slug': ('title',)}
