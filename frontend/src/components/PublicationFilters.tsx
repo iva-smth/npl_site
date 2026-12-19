@@ -6,15 +6,19 @@ import { publicationsApi } from '../api/services/publications';
 import { YearRangeSlider } from './YearRangeSlider';
 import type { ResearchDirection } from '../types';
 
+export type SearchIn = 'all' | 'title' | 'abstract' | 'authors' | 'doi';
+
 interface Props {
   selectedYearFrom: number | null;
   selectedYearTo: number | null;
   selectedDirId: number | null;
   ordering: string | null;
+  selectedSearchIn: SearchIn;
   onYearFromChange: (y: number | null) => void;
   onYearToChange: (y: number | null) => void;
   onDirChange: (id: number | null) => void;
   onOrderingChange: (val: string | null) => void;
+  onSearchInChange: (val: SearchIn) => void;
   /** Обе границы года одним атомарным обновлением URL */
   onYearRangeChange?: (from: number | null, to: number | null) => void;
 }
@@ -34,15 +38,25 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
   );
 }
 
+const SEARCH_IN_OPTIONS: Array<{ value: SearchIn; label: string }> = [
+  { value: 'all', label: 'Везде' },
+  { value: 'title', label: 'Только в названии' },
+  { value: 'abstract', label: 'Только в аннотации' },
+  { value: 'authors', label: 'Только в авторах' },
+  { value: 'doi', label: 'Только в DOI' },
+];
+
 export function PublicationFilters({
   selectedYearFrom,
   selectedYearTo,
   selectedDirId,
   ordering,
+  selectedSearchIn,
   onYearFromChange,
   onYearToChange,
   onDirChange,
   onOrderingChange,
+  onSearchInChange,
   onYearRangeChange,
 }: Props) {
   const [directions, setDirections] = useState<ResearchDirection[]>([]);
@@ -78,6 +92,25 @@ export function PublicationFilters({
   return (
     <aside className="w-full lg:w-1/4 shrink-0 space-y-6">
       <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 sticky top-24">
+        <FilterGroup title="Где искать">
+          <div className="space-y-2">
+            {SEARCH_IN_OPTIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => onSearchInChange(value)}
+                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                  selectedSearchIn === value
+                    ? 'bg-primary text-white font-medium'
+                    : 'hover:bg-gray-50 text-gray-700'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </FilterGroup>
+
         <FilterGroup title="Период публикации">
           <YearRangeSlider
             minYear={minYear}

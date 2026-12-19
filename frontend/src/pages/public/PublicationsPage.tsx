@@ -1,8 +1,8 @@
 // frontend/src/pages/public/PublicationsPage.tsx
-import { useEffect, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PublicationCard } from '../../components/PublicationCard';
-import { PublicationFilters } from '../../components/PublicationFilters';
+import { PublicationFilters, type SearchIn } from '../../components/PublicationFilters';
 import { SearchHint } from '../../components/SearchHint';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { PublicationList } from '../../types';
@@ -18,6 +18,14 @@ export function PublicationsPage() {
   const pageParam = searchParams.get('page');
   const orderingParam = searchParams.get('ordering');
   const searchParam = searchParams.get('search');
+  const searchInRaw = searchParams.get('search_in');
+  const selectedSearchIn: SearchIn =
+    searchInRaw === 'title' ||
+    searchInRaw === 'abstract' ||
+    searchInRaw === 'authors' ||
+    searchInRaw === 'doi'
+      ? searchInRaw
+      : 'all';
 
   // Формируем extraParams из URL-параметров
   const extraParams = useMemo(() => {
@@ -28,8 +36,18 @@ export function PublicationsPage() {
     if (dirParam) params.direction = Number(dirParam);
     if (pageParam) params.page = Number(pageParam);
     if (orderingParam) params.ordering = orderingParam;
+    // search_in='all' — дефолт бэка, не шлём
+    if (selectedSearchIn !== 'all') params.search_in = selectedSearchIn;
     return params;
-  }, [authorId, yearFromParam, yearToParam, dirParam, pageParam, orderingParam]);
+  }, [
+    authorId,
+    yearFromParam,
+    yearToParam,
+    dirParam,
+    pageParam,
+    orderingParam,
+    selectedSearchIn,
+  ]);
 
   // Умный поиск через сервер
   const {
@@ -46,37 +64,52 @@ export function PublicationsPage() {
   // ====== Утилиты обновления URL ======
   const updateFilter = useCallback(
     (key: string, value: string | null) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (value) next.set(key, value);
-        else next.delete(key);
-        next.delete('page'); // Сброс страницы при смене фильтра
-        return next;
-      });
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (value) next.set(key, value);
+          else next.delete(key);
+          next.delete('page'); // Сброс страницы при смене фильтра
+          return next;
+        },
+        { replace: true },
+      );
     },
-    [setSearchParams]
+    [setSearchParams],
   );
 
   const handleYearRangeChange = useCallback(
     (from: number | null, to: number | null) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (from) next.set('year_from', String(from));
-        else next.delete('year_from');
-        if (to) next.set('year_to', String(to));
-        else next.delete('year_to');
-        next.delete('page');
-        return next;
-      });
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (from) next.set('year_from', String(from));
+          else next.delete('year_from');
+          if (to) next.set('year_to', String(to));
+          else next.delete('year_to');
+          next.delete('page');
+          return next;
+        },
+        { replace: true },
+      );
     },
-    [setSearchParams]
+    [setSearchParams],
   );
 
-  // ====== Синхронизация локального ввода с URL ======
-  useEffect(() => {
-    if ((searchParam || '') === searchQuery) return;
-    updateFilter('search', searchQuery || null);
-  }, [searchQuery, searchParam, updateFilter]);
+  /**
+   * Единая точка изменения поискового запроса: обновляет и локальный
+   * state useSmartSearch, и URL-параметр search за один такт.
+   * Раньше это был useEffect (query → URL), который конфликтовал с
+   * updateFilter при одновременной смене нескольких фильтров (см. тот
+   * же баг в EquipmentPage).
+   */
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+      updateFilter('search', value || null);
+    },
+    [setSearchQuery, updateFilter],
+  );
 
   // ====== Хендлеры ======
   const handlePageChange = (page: number) => {
@@ -108,11 +141,13 @@ export function PublicationsPage() {
           selectedYearTo={yearToParam ? Number(yearToParam) : null}
           selectedDirId={dirParam ? Number(dirParam) : null}
           ordering={orderingParam}
+          selectedSearchIn={selectedSearchIn}
           onYearFromChange={(v) => updateFilter('year_from', v ? String(v) : null)}
           onYearToChange={(v) => updateFilter('year_to', v ? String(v) : null)}
           onYearRangeChange={handleYearRangeChange}
           onDirChange={(v) => updateFilter('direction', v ? String(v) : null)}
           onOrderingChange={(v) => updateFilter('ordering', v)}
+          onSearchInChange={(v) => updateFilter('search_in', v === 'all' ? null : v)}
         />
 
         {/* Правая колонка: Поиск и Список */}
@@ -121,9 +156,9 @@ export function PublicationsPage() {
           <div className="mb-6 relative">
             <input
               type="text"
-              placeholder="Поиск по названию, автору или DOI..."
+              placeholder="Поиск"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-12 pr-10 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white"
             />
             <svg
@@ -142,7 +177,7 @@ export function PublicationsPage() {
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => handleSearchChange('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 title="Очистить"
               >
@@ -168,7 +203,7 @@ export function PublicationsPage() {
             query={searchQuery}
             usedQuery={data?.used_query || null}
             isApproximate={data?.is_approximate ?? false}
-            onReset={() => setSearchQuery('')}
+            onReset={() => handleSearchChange('')}
           />
 
           {loading ? (

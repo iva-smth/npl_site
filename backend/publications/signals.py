@@ -10,13 +10,13 @@ def update_publication_search_text(instance, **kwargs):
         instance.title or '',
         instance.abstract or '',
         instance.doi or '',
+        instance.external_authors or '',   # ← добавлено
     ]
-    
+
     # Добавляем имена сотрудников-авторов
     for emp in instance.authors_employees.all():
         parts.append(emp.full_name)
-    
-    # Объединяем и сохраняем
+
     instance.search_text = ' '.join(filter(None, parts))
     Publication.objects.filter(pk=instance.pk).update(search_text=instance.search_text)
 

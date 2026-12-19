@@ -40,9 +40,24 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
     def search(self, request):
         """Умный поиск публикаций."""
         query = request.query_params.get('q', '').strip()
+
+        # Где искать: 'all' | 'title' | 'abstract' | 'authors' | 'doi'.
+        search_in = request.query_params.get('search_in', 'all')
+        if search_in not in ('all', 'title', 'abstract', 'authors', 'doi'):
+            search_in = 'all'
+
+        ordering_param = request.query_params.get('ordering')
+        rank_by_title = not ordering_param
+
         qs = self.get_queryset()
-        qs = self.filter_queryset(qs) 
-        result = smart_search(qs, query, PUBLICATION_SEARCH_CONFIG)
+        qs = self.filter_queryset(qs)
+        result = smart_search(
+            qs,
+            query,
+            PUBLICATION_SEARCH_CONFIG,
+            search_in=search_in,
+            rank_by_title=rank_by_title,
+        )
 
         page = self.paginate_queryset(result.queryset)
         if page is not None:
@@ -53,6 +68,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
                 'used_query': result.used_query,
                 'match_type': result.match_type,
                 'is_approximate': result.is_approximate,
+                'search_in': search_in,
                 'count': paginated.data['count'],
                 'next': paginated.data.get('next'),
                 'previous': paginated.data.get('previous'),
@@ -65,6 +81,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
             'used_query': result.used_query,
             'match_type': result.match_type,
             'is_approximate': result.is_approximate,
+            'search_in': search_in,
             'count': result.queryset.count(),
             'results': serializer.data,
         })
