@@ -43,6 +43,11 @@ export function useSmartSearch<T>({
 
   const fetchSearch = useCallback(
     async (searchQuery: string) => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+        abortControllerRef.current = null;
+      }
+
       // Проверяем кэш (включая пустую строку)
       const cacheKey = `${searchQuery}|${extraParamsKey}`;
       const cached = cacheRef.current.get(cacheKey);
@@ -50,11 +55,6 @@ export function useSmartSearch<T>({
         setData(cached);
         setLoading(false);
         return;
-      }
-
-      // Отменяем предыдущий запрос
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
       }
 
       const controller = new AbortController();
@@ -90,15 +90,17 @@ export function useSmartSearch<T>({
         setError('Ошибка поиска. Попробуйте ещё раз.');
         setData(null);
       } finally {
-        setLoading(false);
+        if (abortControllerRef.current === controller) {
+          setLoading(false);
+        }
       }
     },
     [endpoint, extraParamsKey]
   );
 
   useEffect(() => {
-      setQuery(initialQuery);
-    }, [initialQuery]);
+    setQuery(initialQuery);
+  }, [initialQuery]);
 
   // Debounce
   useEffect(() => {

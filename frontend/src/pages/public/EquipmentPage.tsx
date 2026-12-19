@@ -1,5 +1,5 @@
 // frontend/src/pages/public/EquipmentPage.tsx
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/services/equipment';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
@@ -129,7 +129,7 @@ export function EquipmentPage() {
   const categoryParam = searchParams.get('category');
   const directionParam = searchParams.get('direction');
   const groupParam = searchParams.get('group');
-  
+
   const selectedCategoryId = categoryParam ? Number(categoryParam) : null;
   const selectedDirId = directionParam ? Number(directionParam) : null;
   const selectedGroupId = groupParam ? Number(groupParam) : null;
@@ -161,63 +161,98 @@ export function EquipmentPage() {
 
   // Загрузка фильтров
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       equipmentApi.getCategories(),
       equipmentApi.getFilterOptions(),
     ])
-      .then(([catRes, dirRes]) => {
-        if (Array.isArray(catRes.data)) setCategories(catRes.data);
-        else if (catRes.data && typeof catRes.data === 'object' && 'results' in catRes.data) {
-          setCategories((catRes.data as any).results);
+      .then(([catResult, dirResult]) => {
+        if (catResult.status === 'fulfilled') {
+          const catData = catResult.value.data;
+          if (Array.isArray(catData)) setCategories(catData);
+          else if (catData && typeof catData === 'object' && 'results' in catData) {
+            setCategories((catData as any).results);
+          }
+        } else {
+          console.error('Ошибка загрузки категорий:', catResult.reason);
         }
-        if (Array.isArray(dirRes.data)) setDirections(dirRes.data);
+        if (dirResult.status === 'fulfilled') {
+          if (Array.isArray(dirResult.value.data)) setDirections(dirResult.value.data);
+        } else {
+          console.error('Ошибка загрузки направлений:', dirResult.reason);
+        }
       })
-      .catch((err) => console.error('Ошибка загрузки фильтров:', err))
       .finally(() => setLoadingFilters(false));
   }, []);
 
-  // Синхронизация поиска с URL
-  useEffect(() => {
-    const currentSearch = searchParams.get('search') || '';
-    if (currentSearch !== searchQuery) {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (searchQuery) next.set('search', searchQuery);
-        else next.delete('search');
-        return next;
-      });
-    }
-  }, [searchQuery, searchParams, setSearchParams]);
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (value) next.set('search', value);
+          else next.delete('search');
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setSearchQuery, setSearchParams],
+  );
 
-  // Фильтрация результатов поиска по структуре (локально)
   const filteredResults = searchData?.results || [];
 
   const handleCategorySelect = (id: number | null) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (id !== null) next.set('category', String(id));
-      else next.delete('category');
-      return next;
-    });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id !== null) next.set('category', String(id));
+        else next.delete('category');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const handleDirSelect = (id: number | null) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (id !== null) next.set('direction', String(id));
-      else next.delete('direction');
-      next.delete('group'); // Сбрасываем группу атомарно
-      return next;
-    });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id !== null) next.set('direction', String(id));
+        else next.delete('direction');
+        next.delete('group');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const handleGroupSelect = (dirId: number, groupId: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('direction', String(dirId));
-      next.set('group', String(groupId));
-      return next;
-    });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('direction', String(dirId));
+        next.set('group', String(groupId));
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  /** Сброс ВСЕХ фильтров одним действием. */
+  const handleResetAll = () => {
+    setSearchQuery('');
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('search');
+        next.delete('category');
+        next.delete('direction');
+        next.delete('group');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   // Активные фильтры
@@ -236,7 +271,13 @@ export function EquipmentPage() {
         return null;
       };
       const cat = findCategoryById(categories, selectedCategoryId);
-      if (cat) filters.push({ key: 'cat', label: `Категория: ${cat.title}`, onClear: () => handleCategorySelect(null) });
+      if (cat) {
+        filters.push({
+          key: 'cat',
+          label: `Категория: ${cat.title}`,
+          onClear: () => handleCategorySelect(null),
+        });
+      }
     }
 
     if (selectedGroupId !== null) {
@@ -246,22 +287,38 @@ export function EquipmentPage() {
         filters.push({
           key: 'group',
           label: `Группа: ${group.title}`,
-          onClear: () => {
-            handleDirSelect(null);
-          },
+          onClear: () => handleDirSelect(null),
         });
       }
     } else if (selectedDirId !== null) {
       const dir = directions.find((d) => d.id === selectedDirId);
-      if (dir) filters.push({ key: 'dir', label: `Направление: ${dir.title}`, onClear: () => handleDirSelect(null) });
+      if (dir) {
+        filters.push({
+          key: 'dir',
+          label: `Направление: ${dir.title}`,
+          onClear: () => handleDirSelect(null),
+        });
+      }
     }
 
     if (searchQuery) {
-      filters.push({ key: 'search', label: `Поиск: «${searchQuery}»`, onClear: () => setSearchQuery('') });
+      filters.push({
+        key: 'search',
+        label: `Поиск: «${searchQuery}»`,
+        onClear: () => handleSearchChange(''),
+      });
     }
 
     return filters;
-  }, [selectedCategoryId, selectedDirId, selectedGroupId, searchQuery, categories, directions]);
+  }, [
+    selectedCategoryId,
+    selectedDirId,
+    selectedGroupId,
+    searchQuery,
+    categories,
+    directions,
+    handleSearchChange,
+  ]);
 
   const hasActiveFilters = activeFilters.length > 0;
 
@@ -279,7 +336,7 @@ export function EquipmentPage() {
                 type="text"
                 placeholder="Название оборудования..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary text-sm"
               />
             </div>
@@ -348,16 +405,7 @@ export function EquipmentPage() {
               ))}
               <button
                 type="button"
-                onClick={() => {
-                  setSearchParams((prev) => {
-                    const next = new URLSearchParams(prev);
-                    next.delete('category');
-                    next.delete('direction');
-                    next.delete('group');
-                    return next;
-                  });
-                  setSearchQuery('');
-                }}
+                onClick={handleResetAll}
                 className="ml-1 px-3 py-1 text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-gray-100 rounded-full transition-colors"
               >
                 Сбросить всё
@@ -370,7 +418,7 @@ export function EquipmentPage() {
             query={searchQuery}
             usedQuery={searchData?.used_query || null}
             isApproximate={searchData?.is_approximate || false}
-            onReset={() => setSearchQuery('')}
+            onReset={() => handleSearchChange('')}
           />
 
           {searchLoading ? (
