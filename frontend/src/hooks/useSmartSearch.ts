@@ -88,12 +88,17 @@ export function useSmartSearch<T>({
         }
         console.error('Ошибка поиска:', err);
         setError('Ошибка поиска. Попробуйте ещё раз.');
+        setData(null);
       } finally {
         setLoading(false);
       }
     },
     [endpoint, extraParamsKey]
   );
+
+  useEffect(() => {
+      setQuery(initialQuery);
+    }, [initialQuery]);
 
   // Debounce
   useEffect(() => {

@@ -83,26 +83,20 @@ export function PublicationDetailPage() {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap gap-4">
-          {pub.doi && (
-            <a href={`https://doi.org/${pub.doi}`} target="_blank" rel="noopener noreferrer"
-               className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
-              Перейти по DOI
+        {pub.doi && (
+          <div className="flex items-center gap-2 text-sm">
+            <span className="font-semibold text-gray-900">DOI:</span>
+            <a
+              href={`https://doi.org/${pub.doi}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-primary hover:underline break-all"
+              title="Открыть на doi.org"
+            >
+              {pub.doi}
             </a>
-          )}
-          {pub.link && (
-            <a href={pub.link} target="_blank" rel="noopener noreferrer"
-               className="inline-flex items-center gap-2 px-4 py-2 border border-primary text-primary rounded-lg hover:bg-blue-50 transition-colors">
-              Внешняя ссылка
-            </a>
-          )}
-          {pub.pdf_url && (
-            <a href={pub.pdf_url} target="_blank" rel="noopener noreferrer"
-               className="inline-flex items-center gap-2 px-4 py-2 border border-red-200 text-red-700 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
-              Скачать PDF
-            </a>
-          )}
-        </div>
+          </div>
+        )}
       </article>
     </div>
   );

@@ -185,3 +185,5 @@ def _fuzzy_search(queryset: QuerySet, query: str, config: SearchConfig, threshol
     ).filter(
         similarity__gte=threshold
     ).order_by('-similarity')  # Сортируем по релевантности
+
+    return qs

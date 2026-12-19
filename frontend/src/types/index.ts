@@ -177,7 +177,7 @@ export interface PublicationList {
   slug: string;
   external_authors: string;
   year: number;
-  doi: string;
+  doi: string | null;
   direction: number | null;
   authors_employees: AuthorMinimal[];
 }
