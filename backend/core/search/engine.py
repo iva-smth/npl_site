@@ -104,7 +104,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
         return SearchResult(
             queryset=qs,
             query=query,
-            used_query=q,
+            used_query=None,          # ← ИСПРАВЛЕНО: искали по оригиналу
             match_type='fuzzy',
             is_approximate=True,
         )
@@ -116,7 +116,7 @@ def smart_search(queryset: QuerySet, query: str, config: SearchConfig) -> Search
             return SearchResult(
                 queryset=qs,
                 query=query,
-                used_query=variant,
+                used_query=variant,   # ← правильно: искали по конвертированному варианту
                 match_type='fuzzy',
                 is_approximate=True,
             )

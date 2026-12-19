@@ -1,13 +1,11 @@
 // frontend/src/pages/public/PublicationsPage.tsx
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { publicationsApi } from '../../api/services/publications';
 import { PublicationCard } from '../../components/PublicationCard';
 import { PublicationFilters } from '../../components/PublicationFilters';
 import { SearchHint } from '../../components/SearchHint';
-import { useDebounce } from '../../hooks/useDebounce';
+import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { PublicationList } from '../../types';
-import type { PaginatedResponse } from '../../types/api';
 
 export function PublicationsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -21,16 +19,31 @@ export function PublicationsPage() {
   const orderingParam = searchParams.get('ordering');
   const searchParam = searchParams.get('search');
 
-  const [data, setData] = useState<PaginatedResponse<PublicationList> | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Формируем extraParams из URL-параметров
+  const extraParams = useMemo(() => {
+    const params: Record<string, string | number | null | undefined> = {};
+    if (authorId) params.authors_employees = Number(authorId);
+    if (yearFromParam) params.year_from = Number(yearFromParam);
+    if (yearToParam) params.year_to = Number(yearToParam);
+    if (dirParam) params.direction = Number(dirParam);
+    if (pageParam) params.page = Number(pageParam);
+    if (orderingParam) params.ordering = orderingParam;
+    return params;
+  }, [authorId, yearFromParam, yearToParam, dirParam, pageParam, orderingParam]);
 
-  // Локальное состояние поиска (пишется мгновенно, в URL — через debounce)
-  const [localSearch, setLocalSearch] = useState(searchParam || '');
-  const [usedQuery, setUsedQuery] = useState<string | null>(null);
+  // Умный поиск через сервер
+  const {
+    data,
+    loading,
+    query: searchQuery,
+    setQuery: setSearchQuery,
+  } = useSmartSearch<PublicationList>({
+    endpoint: '/publications/search/',
+    initialQuery: searchParam || '',
+    extraParams,
+  });
 
-  const debouncedSearch = useDebounce(localSearch, 400);
-
-  // ====== Утилиты обновления URL (объявлены ДО useEffect'ов) ======
+  // ====== Утилиты обновления URL ======
   const updateFilter = useCallback(
     (key: string, value: string | null) => {
       setSearchParams((prev) => {
@@ -51,57 +64,21 @@ export function PublicationsPage() {
         if (from) next.set('year_from', String(from));
         else next.delete('year_from');
         if (to) next.set('year_to', String(to));
-        else next.delete('year_to');  // ← ИСПРАВЛЕНО: было "delete next"
+        else next.delete('year_to');
         next.delete('page');
         return next;
       });
     },
     [setSearchParams]
   );
-  
-  // ====== Синхронизация локального ввода с URL (через debounce) ======
+
+  // ====== Синхронизация локального ввода с URL ======
   useEffect(() => {
-    // Не трогаем URL, если значение уже совпадает (избегаем лишних ререндеров)
-    if ((searchParam || '') === debouncedSearch) return;
-    updateFilter('search', debouncedSearch || null);
-  }, [debouncedSearch, searchParam, updateFilter]);
-
-  // ====== Загрузка данных ======
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-
-    const base: Record<string, string | number> = {};
-    if (authorId) base.authors_employees = Number(authorId);
-    if (yearFromParam) base.year_from = Number(yearFromParam);
-    if (yearToParam) base.year_to = Number(yearToParam);
-    if (dirParam) base.direction = Number(dirParam);
-    if (pageParam) base.page = Number(pageParam);
-    if (orderingParam) base.ordering = orderingParam;
-
-    publicationsApi.search(searchParam || '')
-      .then((res) => {
-        if (cancelled) return;
-        setData(res.data);
-        setUsedQuery(res.data.used_query);
-      })
-      .catch((err) => {
-        if (!cancelled) console.error(err);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [authorId, yearFromParam, yearToParam, dirParam, pageParam, orderingParam, searchParam]);
+    if ((searchParam || '') === searchQuery) return;
+    updateFilter('search', searchQuery || null);
+  }, [searchQuery, searchParam, updateFilter]);
 
   // ====== Хендлеры ======
-  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setLocalSearch(e.target.value);
-  };
-
   const handlePageChange = (page: number) => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -124,7 +101,6 @@ export function PublicationsPage() {
   return (
     <div className="container mx-auto px-4 py-8 min-h-screen">
       <h1 className="text-3xl font-bold mb-8 text-primary">Публикации</h1>
-
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Левая колонка: Фильтры */}
         <PublicationFilters
@@ -146,8 +122,8 @@ export function PublicationsPage() {
             <input
               type="text"
               placeholder="Поиск по названию, автору или DOI..."
-              value={localSearch}
-              onChange={handleSearchChange}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-12 pr-10 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow bg-white"
             />
             <svg
@@ -163,10 +139,10 @@ export function PublicationsPage() {
                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
               />
             </svg>
-            {localSearch && (
+            {searchQuery && (
               <button
                 type="button"
-                onClick={() => setLocalSearch('')}
+                onClick={() => setSearchQuery('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 title="Очистить"
               >
@@ -189,10 +165,10 @@ export function PublicationsPage() {
 
           {/* Подсказка о раскладке / нечётком поиске */}
           <SearchHint
-            query={searchParam || ''}
-            usedQuery={usedQuery}
-            isApproximate={false}
-            onReset={() => setLocalSearch('')}
+            query={searchQuery}
+            usedQuery={data?.used_query || null}
+            isApproximate={data?.is_approximate ?? false}
+            onReset={() => setSearchQuery('')}
           />
 
           {loading ? (
@@ -208,7 +184,6 @@ export function PublicationsPage() {
                   <PublicationCard key={pub.id} pub={pub} />
                 ))}
               </div>
-
               {/* Пагинация */}
               {(data.next || data.previous) && (
                 <div className="flex justify-center items-center gap-2 mt-8">

@@ -1,5 +1,5 @@
 // frontend/src/hooks/useSmartSearch.ts
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import type { SmartSearchResponse } from '../types';
 import { apiClient } from '../api/client';
 
@@ -7,6 +7,8 @@ interface UseSmartSearchOptions {
   endpoint: string;
   initialQuery?: string;
   debounceMs?: number;
+  /** Дополнительные параметры запроса (фильтры, пагинация и т.д.) */
+  extraParams?: Record<string, string | number | null | undefined>;
 }
 
 interface UseSmartSearchResult<T> {
@@ -22,6 +24,7 @@ export function useSmartSearch<T>({
   endpoint,
   initialQuery = '',
   debounceMs = 300,
+  extraParams,
 }: UseSmartSearchOptions): UseSmartSearchResult<T> {
   const [query, setQuery] = useState(initialQuery);
   const [data, setData] = useState<SmartSearchResponse<T> | null>(null);
@@ -32,21 +35,24 @@ export function useSmartSearch<T>({
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cacheRef = useRef<Map<string, SmartSearchResponse<T>>>(new Map());
 
+  // Сериализуем extraParams для использования в зависимостях
+  const extraParamsKey = useMemo(
+    () => JSON.stringify(extraParams || {}),
+    [extraParams]
+  );
+
   const fetchSearch = useCallback(
     async (searchQuery: string) => {
-      // ✅ ИСПРАВЛЕНО: Убрана блокировка пустого запроса.
-      // Теперь при пустой строке запрос уйдёт на бэкенд, 
-      // а бэкенд вернёт стандартный пагинированный список.
-
-      // Проверяем кэш (включая пустую строку, чтобы не дергать сервер при очистке)
-      const cached = cacheRef.current.get(searchQuery);
+      // Проверяем кэш (включая пустую строку)
+      const cacheKey = `${searchQuery}|${extraParamsKey}`;
+      const cached = cacheRef.current.get(cacheKey);
       if (cached) {
         setData(cached);
         setLoading(false);
         return;
       }
 
-      // Отменяем предыдущий запрос, если он еще идет
+      // Отменяем предыдущий запрос
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -58,13 +64,23 @@ export function useSmartSearch<T>({
       setError(null);
 
       try {
+        // Формируем параметры запроса
+        const params: Record<string, any> = { q: searchQuery };
+        if (extraParams) {
+          Object.entries(extraParams).forEach(([key, value]) => {
+            if (value !== null && value !== undefined && value !== '') {
+              params[key] = value;
+            }
+          });
+        }
+
         const response = await apiClient.get<SmartSearchResponse<T>>(endpoint, {
-          params: { q: searchQuery }, // Если searchQuery === '', придет ?q=
+          params,
           signal: controller.signal,
         });
 
         const result = response.data;
-        cacheRef.current.set(searchQuery, result);
+        cacheRef.current.set(cacheKey, result);
         setData(result);
       } catch (err: any) {
         if (err.name === 'AbortError' || err.name === 'CanceledError') {
@@ -76,17 +92,16 @@ export function useSmartSearch<T>({
         setLoading(false);
       }
     },
-    [endpoint]
+    [endpoint, extraParamsKey]
   );
 
-  // Debounce эффект
+  // Debounce
   useEffect(() => {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
     }
 
-    // Если строка очистилась, сбрасываем задержку и делаем запрос сразу, 
-    // чтобы пользователь сразу увидел полный список
+    // Если строка очистилась или изменились extraParams, делаем запрос сразу
     const delay = query.trim() === '' ? 0 : debounceMs;
 
     timeoutRef.current = setTimeout(() => {
@@ -98,7 +113,7 @@ export function useSmartSearch<T>({
         clearTimeout(timeoutRef.current);
       }
     };
-  }, [query, debounceMs, fetchSearch]);
+  }, [query, debounceMs, fetchSearch, extraParamsKey]);
 
   const reset = useCallback(() => {
     setQuery('');

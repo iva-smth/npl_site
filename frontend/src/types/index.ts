@@ -1,4 +1,5 @@
 // src/types/index.ts
+import type { PaginatedResponse } from './api';
 
 export interface ResearchDirection {
   id: number;
@@ -206,13 +207,9 @@ export interface ResearchGroupDetail extends ResearchGroup {
     direction_equipment?: Equipment[];
 }
 
-export interface SmartSearchResponse<T> {
+export interface SmartSearchResponse<T> extends PaginatedResponse<T> {
   query: string;
   used_query: string | null;
-  match_type: 'exact' | 'layout' | 'code' | 'multiword' | null;
+  match_type: 'exact' | 'layout' | 'code' | 'multiword' | 'fuzzy' | null;
   is_approximate: boolean;
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: T[];
 }
