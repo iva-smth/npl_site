@@ -75,6 +75,7 @@ class EquipmentViewSet(viewsets.ReadOnlyModelViewSet):
         """Умный поиск оборудования с каскадом: exact → layout → code → multiword."""
         query = request.query_params.get('q', '').strip()
         qs = self.get_queryset()
+        qs = self.filter_queryset(qs)
         result = smart_search(qs, query, EQUIPMENT_SEARCH_CONFIG)
 
         page = self.paginate_queryset(result.queryset)

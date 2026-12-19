@@ -16,8 +16,20 @@ export function TeamPage() {
   const directionParam = searchParams.get('direction');
   const groupParam = searchParams.get('group');
 
+  // Фильтры (из URL)
+  const selectedDirId = directionParam ? Number(directionParam) : null;
+  const selectedGroupId = groupParam ? Number(groupParam) : null;
+
   const [directions, setDirections] = useState<ResearchDirection[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Формируем extraParams из фильтров
+  const extraParams = useMemo(() => {
+    const params: Record<string, string | number | null | undefined> = {};
+    if (selectedDirId !== null) params.direction = selectedDirId;
+    if (selectedGroupId !== null) params.group = selectedGroupId;
+    return params;
+  }, [selectedDirId, selectedGroupId]);
 
   // Умный поиск через сервер
   const {
@@ -28,11 +40,8 @@ export function TeamPage() {
   } = useSmartSearch<Employee>({
     endpoint: '/employees/search/',
     initialQuery: searchParam,
+    extraParams,
   });
-
-  // Фильтры (из URL)
-  const selectedDirId = directionParam ? Number(directionParam) : null;
-  const selectedGroupId = groupParam ? Number(groupParam) : null;
 
   // Загрузка направлений
   useEffect(() => {
@@ -58,19 +67,8 @@ export function TeamPage() {
     }
   }, [searchQuery, searchParams, setSearchParams]);
 
-  // Фильтрация результатов поиска по структуре (локально)
-  const filteredResults = useMemo(() => {
-    if (!searchData?.results) return [];
-    let list = searchData.results;
-
-    if (selectedGroupId) {
-      list = list.filter((e) => e.group === selectedGroupId);
-    } else if (selectedDirId) {
-      list = list.filter((e) => e.direction === selectedDirId);
-    }
-
-    return list;
-  }, [searchData, selectedDirId, selectedGroupId]);
+  // Фильтрация результатов поиска
+  const filteredResults = searchData?.results || [];
 
   // Обновление URL при смене фильтров
   const updateFilter = useCallback(
@@ -86,13 +84,22 @@ export function TeamPage() {
   );
 
   const handleDirSelect = (id: number | null) => {
-    updateFilter('direction', id ? String(id) : null);
-    updateFilter('group', null);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (id !== null) next.set('direction', String(id));
+      else next.delete('direction');
+      next.delete('group'); // Сбрасываем группу атомарно
+      return next;
+    });
   };
 
   const handleGroupSelect = (dirId: number, groupId: number) => {
-    updateFilter('direction', String(dirId));
-    updateFilter('group', String(groupId));
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('direction', String(dirId));
+      next.set('group', String(groupId));
+      return next;
+    });
   };
 
   const handleMobileSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {

@@ -129,10 +129,23 @@ export function EquipmentPage() {
   const categoryParam = searchParams.get('category');
   const directionParam = searchParams.get('direction');
   const groupParam = searchParams.get('group');
+  
+  const selectedCategoryId = categoryParam ? Number(categoryParam) : null;
+  const selectedDirId = directionParam ? Number(directionParam) : null;
+  const selectedGroupId = groupParam ? Number(groupParam) : null;
 
   const [categories, setCategories] = useState<EquipmentCategory[]>([]);
   const [directions, setDirections] = useState<EquipmentDirectionWithGroups[]>([]);
   const [loadingFilters, setLoadingFilters] = useState(true);
+
+  // Формируем extraParams из фильтров
+  const extraParams = useMemo(() => {
+    const params: Record<string, string | number | null | undefined> = {};
+    if (selectedCategoryId !== null) params.category = selectedCategoryId;
+    if (selectedDirId !== null) params.direction = selectedDirId;
+    if (selectedGroupId !== null) params.group = selectedGroupId;
+    return params;
+  }, [selectedCategoryId, selectedDirId, selectedGroupId]);
 
   // Умный поиск через сервер
   const {
@@ -143,12 +156,8 @@ export function EquipmentPage() {
   } = useSmartSearch<Equipment>({
     endpoint: '/equipment/search/',
     initialQuery: searchParam,
+    extraParams,
   });
-
-  // Фильтры (из URL)
-  const selectedCategoryId = categoryParam ? Number(categoryParam) : null;
-  const selectedDirId = directionParam ? Number(directionParam) : null;
-  const selectedGroupId = groupParam ? Number(groupParam) : null;
 
   // Загрузка фильтров
   useEffect(() => {
@@ -181,33 +190,7 @@ export function EquipmentPage() {
   }, [searchQuery, searchParams, setSearchParams]);
 
   // Фильтрация результатов поиска по структуре (локально)
-  const filteredResults = useMemo(() => {
-    if (!searchData?.results) return [];
-    let list = searchData.results;
-
-    if (selectedGroupId) {
-      list = list.filter((e) => e.group === selectedGroupId);
-    } else if (selectedDirId) {
-      list = list.filter((e) => e.direction === selectedDirId);
-    }
-
-    if (selectedCategoryId !== null) {
-      const getCategoryIds = (catId: number): number[] => {
-        const ids = [catId];
-        const cat = categories.find((c) => c.id === catId);
-        if (cat?.children) {
-          cat.children.forEach((child) => {
-            ids.push(...getCategoryIds(child.id));
-          });
-        }
-        return ids;
-      };
-      const categoryIds = getCategoryIds(selectedCategoryId);
-      list = list.filter((e) => e.category && categoryIds.includes(e.category.id));
-    }
-
-    return list;
-  }, [searchData, selectedDirId, selectedGroupId, selectedCategoryId, categories]);
+  const filteredResults = searchData?.results || [];
 
   // Обновление URL при смене фильтров
   const updateFilter = useCallback(
@@ -223,17 +206,31 @@ export function EquipmentPage() {
   );
 
   const handleCategorySelect = (id: number | null) => {
-    updateFilter('category', id ? String(id) : null);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (id !== null) next.set('category', String(id));
+      else next.delete('category');
+      return next;
+    });
   };
 
   const handleDirSelect = (id: number | null) => {
-    updateFilter('direction', id ? String(id) : null);
-    updateFilter('group', null);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (id !== null) next.set('direction', String(id));
+      else next.delete('direction');
+      next.delete('group'); // Сбрасываем группу атомарно
+      return next;
+    });
   };
 
   const handleGroupSelect = (dirId: number, groupId: number) => {
-    updateFilter('direction', String(dirId));
-    updateFilter('group', String(groupId));
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('direction', String(dirId));
+      next.set('group', String(groupId));
+      return next;
+    });
   };
 
   // Активные фильтры
@@ -365,8 +362,13 @@ export function EquipmentPage() {
               <button
                 type="button"
                 onClick={() => {
-                  handleCategorySelect(null);
-                  handleDirSelect(null);
+                  setSearchParams((prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.delete('category');
+                    next.delete('direction');
+                    next.delete('group');
+                    return next;
+                  });
                   setSearchQuery('');
                 }}
                 className="ml-1 px-3 py-1 text-xs font-medium text-gray-600 hover:text-red-600 hover:bg-gray-100 rounded-full transition-colors"

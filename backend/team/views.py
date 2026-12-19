@@ -49,6 +49,7 @@ class EmployeeViewSet(viewsets.ReadOnlyModelViewSet):
         """Умный поиск сотрудников."""
         query = request.query_params.get('q', '').strip()
         qs = self.get_queryset()
+        qs = self.filter_queryset(qs)
         result = smart_search(qs, query, EMPLOYEE_SEARCH_CONFIG)
 
         page = self.paginate_queryset(result.queryset)
