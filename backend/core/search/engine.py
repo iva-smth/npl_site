@@ -34,6 +34,87 @@ class SearchResult:
     is_approximate: bool = False
 
 
+VALID_SEARCH_AREAS = ('title', 'abstract', 'authors', 'doi')
+
+
+def _parse_search_in(search_in: str, config: SearchConfig) -> set[str]:
+    """Парсит search_in в набор активных режимов.
+
+    Возвращает подмножество {'all', 'title', 'abstract', 'authors', 'doi'}.
+    Всегда непустое: если ничего валидного не передано — {'all'}.
+    Область принимается только если для неё в config есть поля.
+    """
+    if not search_in or search_in == 'all':
+        return {'all'}
+
+    parts = {p.strip() for p in search_in.split(',') if p.strip()}
+    if 'all' in parts:
+        return {'all'}
+
+    valid: set[str] = set()
+    for p in parts:
+        if p == 'title' and config.title_fields:
+            valid.add(p)
+        elif p == 'abstract' and config.body_fields:
+            valid.add(p)
+        elif p == 'authors' and config.author_fields:
+            valid.add(p)
+        elif p == 'doi' and config.doi_fields:
+            valid.add(p)
+
+    return valid if valid else {'all'}
+
+
+def _get_active_fields(modes: set[str], config: SearchConfig) -> list[str]:
+    """Объединение полей всех активных режимов (без дубликатов)."""
+    if 'all' in modes:
+        return config.exact_fields
+
+    fields: list[str] = []
+    if 'title' in modes:
+        fields.extend(config.title_fields)
+    if 'abstract' in modes:
+        fields.extend(config.body_fields)
+    if 'authors' in modes:
+        fields.extend(config.author_fields)
+    if 'doi' in modes:
+        fields.extend(config.doi_fields)
+
+    seen: set[str] = set()
+    result: list[str] = []
+    for f in fields:
+        if f not in seen:
+            seen.add(f)
+            result.append(f)
+    return result
+
+
+def _should_rank_by_title(modes: set[str], rank_by_title: bool) -> bool:
+    """Ранжировать по _title_match, только если это осмысленно."""
+    if not rank_by_title:
+        return False
+    if 'all' in modes:
+        return True
+    # Ранжируем, если title входит в набор и есть ещё хотя бы одна область
+    return 'title' in modes and len(modes) > 1
+
+
+def _get_fuzzy_field(modes: set[str], config: SearchConfig) -> str | None:
+    """Поле для fuzzy-ступени. None — fuzzy отключён.
+
+    Приоритет: all → search_text, title → title_fields[0],
+    abstract → body_fields[0]. Если только authors/doi — fuzzy
+    отключён: триграммы на идентификаторах дают ложные совпадения.
+    """
+    if 'all' in modes:
+        return 'search_text'
+    if 'title' in modes:
+        return config.title_fields[0] if config.title_fields else None
+    if 'abstract' in modes:
+        return config.body_fields[0] if config.body_fields else None
+    return None
+
+
 def smart_search(
     queryset: QuerySet,
     query: str,
@@ -43,9 +124,17 @@ def smart_search(
 ) -> SearchResult:
     """Каскадный поиск по конфигурации.
 
-    search_in: 'all' | 'title' | 'abstract' | 'authors' | 'doi'.
-    rank_by_title: только для search_in='all'. Если True — совпадения
-        в config.title_fields поднимаются наверх.
+    search_in — строка с областями поиска через запятую или 'all':
+        'all'                  → все поля (exact_fields)
+        'title'                → только title_fields
+        'title,authors'        → объединение title_fields + author_fields
+        'authors,doi'          → только авторы и DOI
+    Невалидные значения и пустая строка трактуются как 'all'.
+
+    rank_by_title — только когда выбрано больше одной области и среди
+        них есть 'title' (или 'all'). Если True — совпадения в title
+        поднимаются наверх (order_by: -_title_match, затем
+        config.secondary_ordering).
     """
     if queryset is None:
         raise ValueError('smart_search: queryset must not be None')
@@ -54,27 +143,11 @@ def smart_search(
     if not q:
         return SearchResult(queryset=queryset.distinct(), query=query)
 
-    if search_in not in ('all', 'title', 'abstract', 'authors', 'doi'):
-        search_in = 'all'
-
-    # Активные поля и поля для ранжирования в зависимости от режима.
-    # В узких режимах ранжировать нечего: все результаты и так относятся
-    # к одному смысловому полю.
-    if search_in == 'title' and config.title_fields:
-        active_fields = config.title_fields
-        rank_fields: list[str] = []
-    elif search_in == 'abstract' and config.body_fields:
-        active_fields = config.body_fields
-        rank_fields = []
-    elif search_in == 'authors' and config.author_fields:
-        active_fields = config.author_fields
-        rank_fields = []
-    elif search_in == 'doi' and config.doi_fields:
-        active_fields = config.doi_fields
-        rank_fields = []
-    else:
-        active_fields = config.exact_fields
-        rank_fields = config.title_fields if rank_by_title else []
+    modes = _parse_search_in(search_in, config)
+    active_fields = _get_active_fields(modes, config)
+    rank_fields = (
+        config.title_fields if _should_rank_by_title(modes, rank_by_title) else []
+    )
 
     q_norm = normalize_text(q)
 
@@ -130,7 +203,7 @@ def smart_search(
     # === Ступень 4: multi-word ===
     words = q_norm.split()
     if len(words) > 1:
-        multiword_fields = active_fields[:3] if search_in == 'all' else active_fields
+        multiword_fields = active_fields[:3] if 'all' in modes else active_fields
         qs = _match_all_words(queryset, multiword_fields, words)
         if qs.exists():
             return SearchResult(
@@ -142,10 +215,11 @@ def smart_search(
             )
 
     # === Ступень 5: fuzzy через pg_trgm ===
-    # Для authors/doi fuzzy отключён (см. _fuzzy_search) — это точные
-    # идентификаторы, триграммы там дадут шум.
-    if search_in not in ('authors', 'doi'):
-        qs = _fuzzy_search(queryset, q_norm, config, threshold=0.3, search_in=search_in)
+    # Поле для fuzzy определяется режимом; для authors/doi fuzzy
+    # отключён (это точные идентификаторы).
+    fuzzy_field = _get_fuzzy_field(modes, config)
+    if fuzzy_field is not None:
+        qs = _fuzzy_search(queryset, q_norm, fuzzy_field, threshold=0.3)
         if qs.exists():
             return SearchResult(
                 queryset=qs.distinct(),
@@ -156,7 +230,7 @@ def smart_search(
             )
 
         for variant, v_norm in layout_variants_to_try:
-            qs = _fuzzy_search(queryset, v_norm, config, threshold=0.3, search_in=search_in)
+            qs = _fuzzy_search(queryset, v_norm, fuzzy_field, threshold=0.3)
             if qs.exists():
                 return SearchResult(
                     queryset=qs.distinct(),
@@ -254,28 +328,14 @@ def _match_all_words(queryset: QuerySet, fields: list[str], words: list[str]) ->
 def _fuzzy_search(
     queryset: QuerySet,
     query: str,
-    config: SearchConfig,
+    similarity_field: str | None,
     threshold: float = 0.3,
-    search_in: str = 'all',
 ) -> QuerySet:
-    """Fuzzy-поиск через pg_trgm (триграммы).
-
-    Режимы authors и doi — не текстовые поля (автор — идентификатор,
-    DOI — код). Fuzzy там вреден: триграммы дают ложные совпадения.
-    Для них возвращаем пустой queryset, чтобы ступень 5 не сработала.
-    """
-    if search_in in ('authors', 'doi'):
+    """Fuzzy-поиск через pg_trgm по одному полю."""
+    if similarity_field is None:
         return queryset.none()
-
     if len(query) < 3:
         return queryset.none()
-
-    if search_in == 'title' and config.title_fields:
-        similarity_field = config.title_fields[0]
-    elif search_in == 'abstract' and config.body_fields:
-        similarity_field = config.body_fields[0]
-    else:
-        similarity_field = 'search_text'
 
     return (
         queryset

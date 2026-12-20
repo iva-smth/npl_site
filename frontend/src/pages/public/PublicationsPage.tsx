@@ -2,7 +2,7 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PublicationCard } from '../../components/PublicationCard';
-import { PublicationFilters, type SearchIn } from '../../components/PublicationFilters';
+import { PublicationFilters, ALL_SEARCH_AREAS, type SearchArea,} from '../../components/PublicationFilters';
 import { SearchHint } from '../../components/SearchHint';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { PublicationList } from '../../types';
@@ -18,14 +18,24 @@ export function PublicationsPage() {
   const pageParam = searchParams.get('page');
   const orderingParam = searchParams.get('ordering');
   const searchParam = searchParams.get('search');
-  const searchInRaw = searchParams.get('search_in');
-  const selectedSearchIn: SearchIn =
-    searchInRaw === 'title' ||
-    searchInRaw === 'abstract' ||
-    searchInRaw === 'authors' ||
-    searchInRaw === 'doi'
-      ? searchInRaw
-      : 'all';
+  const searchInParam = useMemo(() => {
+    const raw = searchParams.get('search_in') || '';
+    const parsed = raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s): s is SearchArea => ALL_SEARCH_AREAS.includes(s as SearchArea));
+
+    // Пусто или выбраны все → дефолт (бэк ищет везде), в URL не пишем
+    if (parsed.length === 0 || parsed.length === ALL_SEARCH_AREAS.length) {
+      return '';
+    }
+    return ALL_SEARCH_AREAS.filter((a) => parsed.includes(a)).join(',');
+  }, [searchParams]);
+
+  const selectedAreas = useMemo<Set<SearchArea>>(() => {
+    if (!searchInParam) return new Set(ALL_SEARCH_AREAS);
+    return new Set(searchInParam.split(',') as SearchArea[]);
+  }, [searchInParam]);
 
   // Формируем extraParams из URL-параметров
   const extraParams = useMemo(() => {
@@ -36,8 +46,7 @@ export function PublicationsPage() {
     if (dirParam) params.direction = Number(dirParam);
     if (pageParam) params.page = Number(pageParam);
     if (orderingParam) params.ordering = orderingParam;
-    // search_in='all' — дефолт бэка, не шлём
-    if (selectedSearchIn !== 'all') params.search_in = selectedSearchIn;
+    if (searchInParam) params.search_in = searchInParam;
     return params;
   }, [
     authorId,
@@ -46,7 +55,7 @@ export function PublicationsPage() {
     dirParam,
     pageParam,
     orderingParam,
-    selectedSearchIn,
+    searchInParam,
   ]);
 
   // Умный поиск через сервер
@@ -95,6 +104,18 @@ export function PublicationsPage() {
     },
     [setSearchParams],
   );
+  const handleAreasChange = useCallback(
+    (areas: Set<SearchArea>) => {
+      if (areas.size === ALL_SEARCH_AREAS.length) {
+        // Все выбраны = дефолт, не засоряем URL
+        updateFilter('search_in', null);
+      } else {
+        const ordered = ALL_SEARCH_AREAS.filter((a) => areas.has(a));
+        updateFilter('search_in', ordered.join(','));
+      }
+    },
+    [updateFilter],
+  );
 
   /**
    * Единая точка изменения поискового запроса: обновляет и локальный
@@ -141,13 +162,13 @@ export function PublicationsPage() {
           selectedYearTo={yearToParam ? Number(yearToParam) : null}
           selectedDirId={dirParam ? Number(dirParam) : null}
           ordering={orderingParam}
-          selectedSearchIn={selectedSearchIn}
+          selectedAreas={selectedAreas}
           onYearFromChange={(v) => updateFilter('year_from', v ? String(v) : null)}
           onYearToChange={(v) => updateFilter('year_to', v ? String(v) : null)}
           onYearRangeChange={handleYearRangeChange}
           onDirChange={(v) => updateFilter('direction', v ? String(v) : null)}
           onOrderingChange={(v) => updateFilter('ordering', v)}
-          onSearchInChange={(v) => updateFilter('search_in', v === 'all' ? null : v)}
+          onAreasChange={handleAreasChange}
         />
 
         {/* Правая колонка: Поиск и Список */}

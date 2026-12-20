@@ -40,11 +40,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
     def search(self, request):
         """Умный поиск публикаций."""
         query = request.query_params.get('q', '').strip()
-
-        # Где искать: 'all' | 'title' | 'abstract' | 'authors' | 'doi'.
         search_in = request.query_params.get('search_in', 'all')
-        if search_in not in ('all', 'title', 'abstract', 'authors', 'doi'):
-            search_in = 'all'
 
         ordering_param = request.query_params.get('ordering')
         rank_by_title = not ordering_param

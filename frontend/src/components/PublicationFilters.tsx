@@ -6,19 +6,33 @@ import { publicationsApi } from '../api/services/publications';
 import { YearRangeSlider } from './YearRangeSlider';
 import type { ResearchDirection } from '../types';
 
-export type SearchIn = 'all' | 'title' | 'abstract' | 'authors' | 'doi';
+export type SearchArea = 'title' | 'abstract' | 'authors' | 'doi';
+
+export const ALL_SEARCH_AREAS: SearchArea[] = [
+  'title',
+  'abstract',
+  'authors',
+  'doi',
+];
+
+const AREA_OPTIONS: Array<{ value: SearchArea; label: string }> = [
+  { value: 'title', label: 'Название' },
+  { value: 'abstract', label: 'Аннотация' },
+  { value: 'authors', label: 'Авторы' },
+  { value: 'doi', label: 'DOI' },
+];
 
 interface Props {
   selectedYearFrom: number | null;
   selectedYearTo: number | null;
   selectedDirId: number | null;
   ordering: string | null;
-  selectedSearchIn: SearchIn;
+  selectedAreas: Set<SearchArea>;
   onYearFromChange: (y: number | null) => void;
   onYearToChange: (y: number | null) => void;
   onDirChange: (id: number | null) => void;
   onOrderingChange: (val: string | null) => void;
-  onSearchInChange: (val: SearchIn) => void;
+  onAreasChange: (areas: Set<SearchArea>) => void;
   /** Обе границы года одним атомарным обновлением URL */
   onYearRangeChange?: (from: number | null, to: number | null) => void;
 }
@@ -38,25 +52,17 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-const SEARCH_IN_OPTIONS: Array<{ value: SearchIn; label: string }> = [
-  { value: 'all', label: 'Везде' },
-  { value: 'title', label: 'Только в названии' },
-  { value: 'abstract', label: 'Только в аннотации' },
-  { value: 'authors', label: 'Только в авторах' },
-  { value: 'doi', label: 'Только в DOI' },
-];
-
 export function PublicationFilters({
   selectedYearFrom,
   selectedYearTo,
   selectedDirId,
   ordering,
-  selectedSearchIn,
+  selectedAreas,
   onYearFromChange,
   onYearToChange,
   onDirChange,
   onOrderingChange,
-  onSearchInChange,
+  onAreasChange,
   onYearRangeChange,
 }: Props) {
   const [directions, setDirections] = useState<ResearchDirection[]>([]);
@@ -93,21 +99,37 @@ export function PublicationFilters({
     <aside className="w-full lg:w-1/4 shrink-0 space-y-6">
       <div className="bg-white p-5 rounded-xl shadow-sm border border-gray-100 sticky top-24">
         <FilterGroup title="Где искать">
-          <div className="space-y-2">
-            {SEARCH_IN_OPTIONS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => onSearchInChange(value)}
-                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                  selectedSearchIn === value
-                    ? 'bg-primary text-white font-medium'
-                    : 'hover:bg-gray-50 text-gray-700'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="space-y-1">
+            {AREA_OPTIONS.map(({ value, label }) => {
+              const isChecked = selectedAreas.has(value);
+              // Последнюю активную галочку снять нельзя — минимум одна
+              // область всегда должна быть выбрана.
+              const isLastChecked = isChecked && selectedAreas.size === 1;
+              return (
+                <label
+                  key={value}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    isLastChecked
+                      ? 'cursor-not-allowed'
+                      : 'cursor-pointer hover:bg-gray-50'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    disabled={isLastChecked}
+                    onChange={(e) => {
+                      const next = new Set(selectedAreas);
+                      if (e.target.checked) next.add(value);
+                      else next.delete(value);
+                      onAreasChange(next);
+                    }}
+                    className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-2 focus:ring-primary cursor-pointer disabled:cursor-not-allowed"
+                  />
+                  <span className="text-gray-700">{label}</span>
+                </label>
+              );
+            })}
           </div>
         </FilterGroup>
 
