@@ -8,17 +8,33 @@ import type { PublicationList } from '../types';
 
 interface Props {
   publications: PublicationList[];
-  employeeName: string;
+  employeeName?: string;
+  title?: string;
+  // Пропсы для гибкой настройки внешнего вида под разные страницы
+  cardClassName?: string;
+  containerClassName?: string;
+  // Ссылка для кнопки "Подробнее". По умолчанию ведет на оборудование, как вы просили изначально.
+  detailLinkBase?: string; 
 }
 
-export function PublicationCarousel({ publications, employeeName }: Props) {
+export function PublicationCarousel({ 
+  publications, 
+  employeeName, 
+  title = 'Публикации',
+  cardClassName = "shrink-0 w-72 bg-white border rounded-lg p-4 hover:shadow-md transition-shadow flex flex-col",
+  containerClassName = "publications-scroll flex gap-4 overflow-x-auto pb-3 select-none",
+  detailLinkBase = "/publications"
+}: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const drag = useRef({ startX: 0, scrollLeft: 0, moved: false, active: false });
 
   if (!publications || publications.length === 0) return null;
 
-  const searchQuery = encodeURIComponent(employeeName);
+  const searchQuery = employeeName ? encodeURIComponent(employeeName) : '';
+  const allPublicationsLink = employeeName 
+    ? `/publications?search=${searchQuery}&search_in=authors`
+    : '/publications';
 
   const getFullAuthors = (pub: PublicationList) => {
     const employeeNames = pub.authors_employees.map((emp) => emp.full_name);
@@ -29,11 +45,10 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
   };
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    // Только мышь: тач оставляем нативному overflow-x-auto свайпу.
     if (e.pointerType !== 'mouse') return;
-    // Только левая кнопка.
     if (e.button !== 0) return;
 
+    // Игнорируем драг, если нажали на ссылку или кнопку
     const target = e.target as HTMLElement;
     if (target.closest('a, button, [data-no-drag]')) {
       return;
@@ -59,6 +74,7 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
 
     const dx = e.clientX - drag.current.startX;
     if (Math.abs(dx) > 3) drag.current.moved = true;
+    // Прямое изменение scrollLeft обеспечивает максимальную плавность без рывков snap-анимаций
     el.scrollLeft = drag.current.scrollLeft - dx;
   };
 
@@ -91,7 +107,9 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
 
   return (
     <div className="mt-8">
-      <h3 className="text-xl font-bold mb-4 text-primary">Публикации</h3>
+      <h3 className={`font-bold mb-4 ${employeeName ? 'text-xl text-primary' : 'text-2xl text-gray-900 border-l-4 border-primary pl-4'}`}>
+        {title}
+      </h3>
 
       <div
         ref={scrollRef}
@@ -102,15 +120,10 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
         onPointerCancel={handlePointerEnd}
         onLostPointerCapture={handlePointerEnd}
         onClickCapture={handleClickCapture}
-        className={`publications-scroll flex gap-4 overflow-x-auto pb-3 select-none ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
-        }`}
+        className={`${containerClassName} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
       >
         {publications.map((pub) => (
-          <div
-            key={pub.id}
-            className="shrink-0 w-72 bg-white border rounded-lg p-4 hover:shadow-md transition-shadow flex flex-col"
-          >
+          <div key={pub.id} className={cardClassName}>
             <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded mb-2 inline-block w-fit">
               {pub.year}
             </span>
@@ -121,25 +134,28 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
               {getFullAuthors(pub)}
             </p>
             
-            {/* Кнопка "Подробнее" с атрибутом data-no-drag */}
             <Link
-              // ВНИМАНИЕ: Замените pub.id на актуальный идентификатор оборудования, 
-              // если в вашем типе PublicationList есть поле equipment_id или подобное.
-              to={`/equipment/${pub.id}`}
-              className="text-sm text-primary font-medium hover:underline select-none"
+              // Формируем ссылку: /equipment/{id} или /publications/{slug} в зависимости от пропса
+              to={`${detailLinkBase}/${pub.slug || pub.id}`}
+              className="text-sm text-primary font-medium hover:underline select-none inline-flex items-center"
               data-no-drag="true"
             >
-              Подробнее →
+              Подробнее
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3 h-3 ml-1">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
             </Link>
           </div>
         ))}
 
         <Link
-          to={`/publications?search=${searchQuery}&search_in=authors`}
-          className="snap-start shrink-0 w-72 flex items-center justify-center bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium"
+          to={allPublicationsLink}
+          className={`snap-start shrink-0 flex items-center justify-center bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium ${
+            cardClassName.includes('w-80') ? 'w-80 rounded-xl' : 'w-72'
+          }`}
           data-no-drag="true"
         >
-          Все публикации сотрудника →
+          {employeeName ? 'Все публикации сотрудника →' : 'Все публикации →'}
         </Link>
       </div>
     </div>

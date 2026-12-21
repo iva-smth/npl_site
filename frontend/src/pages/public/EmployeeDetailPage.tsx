@@ -85,6 +85,7 @@ export function EmployeeDetailPage() {
           <PublicationCarousel 
             publications={employee.recent_publications} 
             employeeName={employee.full_name} 
+            detailLinkBase="/publications"
           />
         </main>
       </div>

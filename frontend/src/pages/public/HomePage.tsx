@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { coreApi } from '../../api/services/core';
 import { DirectionSlider } from '../../components/Slider';
-import type { HomeData, PublicationList } from '../../types';
+import { PublicationCarousel } from '../../components/PublicationCarousel';
+import type { HomeData } from '../../types';
 
 export function HomePage() {
   const [data, setData] = useState<HomeData | null>(null);
@@ -73,7 +74,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Слайдер направлений исследований (Без заголовка) */}
+      {/* Слайдер направлений исследований */}
       <section className="py-12 container mx-auto px-4">
         {data.slider_directions && data.slider_directions.length > 0 ? (
           <DirectionSlider directions={data.slider_directions} />
@@ -82,49 +83,17 @@ export function HomePage() {
         )}
       </section>
 
-      {/* Последние публикации (Карусель) */}
+      {/* Последние публикации */}
       <section className="py-12 bg-white border-t border-gray-100">
         <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 border-l-4 border-primary pl-4">
-              Последние публикации
-            </h2>
-            <Link to="/publications" className="text-primary hover:underline font-medium">
-              Все публикации →
-            </Link>
-          </div>
-          
           {data.latest_publications && data.latest_publications.length > 0 ? (
-            <div className="flex overflow-x-auto pb-6 gap-6 snap-x snap-mandatory scrollbar-hide">
-              {data.latest_publications.map((pub: PublicationList) => (
-                <div 
-                  key={pub.id} 
-                  className="snap-start shrink-0 w-80 bg-gray-50 rounded-xl p-5 border border-gray-100 hover:shadow-md transition-shadow flex flex-col h-full"
-                >
-                  <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded mb-3 inline-block self-start">
-                    {pub.year}
-                  </span>
-                  <h3 className="text-lg font-bold text-primary mb-2 line-clamp-2 leading-tight">
-                    {pub.title}
-                  </h3>
-                  <p className="text-sm text-gray-500 italic mb-4 line-clamp-1 flex-grow">
-                    {pub.authors_employees.map(a => a.full_name).join(', ')}
-                    {pub.external_authors && `, ${pub.external_authors}`}
-                  </p>
-                  <Link 
-                    to={`/publications/${pub.slug}`}
-                    className="mt-auto text-sm font-semibold text-primary hover:underline inline-flex items-center"
-                  >
-                    Подробнее
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-3 h-3 ml-1">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                    </svg>
-                  </Link>
-                </div>
-              ))}
-            </div>
+            <PublicationCarousel 
+              publications={data.latest_publications} 
+              title="Последние публикации"
+              detailLinkBase="/publications"
+            />
           ) : (
-            <p className="text-gray-500">Публикации пока не добавлены.</p>
+            <p className="text-gray-500 text-center">Публикации пока не добавлены.</p>
           )}
         </div>
       </section>
