@@ -119,10 +119,10 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
         ))}
 
         <Link
-          to={`/publications?search=${searchQuery}`}
-          className="shrink-0 w-72 flex items-center justify-center bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium"
+            to={`/publications?search=${searchQuery}&search_in=authors`}
+            className="snap-start shrink-0 w-72 flex items-center justify-center bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium"
         >
-          Все публикации сотрудника →
+            Все публикации сотрудника →
         </Link>
       </div>
     </div>

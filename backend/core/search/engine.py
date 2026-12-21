@@ -331,12 +331,15 @@ def _fuzzy_search(
     similarity_field: str | None,
     threshold: float = 0.3,
 ) -> QuerySet:
-    """Fuzzy-поиск через pg_trgm по одному полю."""
+    """
+    Fuzzy-поиск через pg_trgm по одному полю.
+    """
     if similarity_field is None:
         return queryset.none()
-    if len(query) < 3:
+    
+    if len(query) < 4:
         return queryset.none()
-
+        
     return (
         queryset
         .annotate(similarity=TrigramWordSimilarity(Value(query), similarity_field))

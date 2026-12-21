@@ -54,8 +54,7 @@ PUBLICATION_SEARCH_CONFIG = SearchConfig(
 EMPLOYEE_SEARCH_CONFIG = SearchConfig(
     exact_fields=[
         'full_name',
-        'email',
-        'phone',
+        'search_text',
     ],
     enable_code_search=False,
 )
