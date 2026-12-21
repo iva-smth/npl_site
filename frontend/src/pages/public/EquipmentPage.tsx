@@ -439,27 +439,17 @@ export function EquipmentPage() {
                     )}
                     <div className="p-4 flex-grow">
                       <h2 className="text-xl font-bold mb-2">{item.title}</h2>
-                      <div className="p-4 flex-grow">
-                        <h2 className="text-xl font-bold mb-2">{item.title}</h2>
-                        <div className="flex flex-wrap gap-1 mb-2">
-                          {item.category && (
-                            <Link
-                              to={`/equipment?category=${item.category.id}`}
-                              className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded hover:bg-blue-200 transition-colors"
-                            >
-                              {item.category.title}
-                            </Link>
-                          )}
-                          {item.group_title && item.direction && item.group && (
-                            <Link
-                              to={`/equipment?direction=${item.direction}&group=${item.group}`}
-                              className="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded hover:bg-amber-200 transition-colors"
-                            >
-                              {item.group_title}
-                            </Link>
-                          )}
-                        </div>
-                        <p className="text-gray-600 text-sm line-clamp-3">{item.description}</p>
+                      <div className="flex flex-wrap gap-1 mb-2">
+                        {item.category && (
+                          <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                            {item.category.title}
+                          </span>
+                        )}
+                        {item.group_title && (
+                          <span className="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded">
+                            {item.group_title}
+                          </span>
+                        )}
                       </div>
                       <p className="text-gray-600 text-sm line-clamp-3">{item.description}</p>
                     </div>

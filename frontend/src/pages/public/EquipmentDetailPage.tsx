@@ -56,44 +56,69 @@ export function EquipmentDetailPage() {
 
         {/* Информация */}
         <div>
-          <h1 className="text-3xl font-bold mb-4">{equipment.title}</h1>
-          {equipment.category && (
-            <div className="mb-6">
-              <span className="text-sm text-gray-500 uppercase tracking-wide">Категория</span>
-              <p className="text-lg font-medium text-primary">
-                {equipment.category.title}
-              </p>
-            </div>
-          )}
+            <h1 className="text-3xl font-bold mb-4">{equipment.title}</h1>
+            
+            {/* === БЛОК МЕТА-ТЕГОВ: категория, направление, группа === */}
+            {(equipment.category || equipment.direction_title || equipment.group_title) && (
+                <div className="flex flex-wrap gap-2 mb-6">
+                    {equipment.category && (
+                        <Link
+                            to={`/equipment?category=${equipment.category.id}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-800 text-sm rounded-lg hover:bg-blue-100 transition-colors border border-blue-200"
+                        >
+                            <span className="text-xs text-blue-600 uppercase tracking-wide">Категория:</span>
+                            <span className="font-medium">{equipment.category.title}</span>
+                        </Link>
+                    )}
+                    {equipment.direction_title && equipment.direction && (
+                        <Link
+                            to={`/equipment?direction=${equipment.direction}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-800 text-sm rounded-lg hover:bg-green-100 transition-colors border border-green-200"
+                        >
+                            <span className="text-xs text-green-600 uppercase tracking-wide">Направление:</span>
+                            <span className="font-medium">{equipment.direction_title}</span>
+                        </Link>
+                    )}
+                    {equipment.group_title && equipment.group && equipment.direction && (
+                        <Link
+                            to={`/equipment?direction=${equipment.direction}&group=${equipment.group}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-800 text-sm rounded-lg hover:bg-amber-100 transition-colors border border-amber-200"
+                        >
+                            <span className="text-xs text-amber-600 uppercase tracking-wide">Группа:</span>
+                            <span className="font-medium">{equipment.group_title}</span>
+                        </Link>
+                    )}
+                </div>
+            )}
 
-          {equipment.doi && (
-            <div className="mb-6">
-              <span className="text-sm text-gray-500 uppercase tracking-wide">DOI</span>
-              <p className="text-lg font-medium">
-                <a 
-                  href={`https://doi.org/${equipment.doi}`} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline break-all"
-                >
-                  {equipment.doi}
-                </a>
-              </p>
+            {equipment.doi && (
+                <div className="mb-6">
+                    <span className="text-sm text-gray-500 uppercase tracking-wide">DOI</span>
+                    <p className="text-lg font-medium">
+                        <a
+                            href={`https://doi.org/${equipment.doi}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary hover:underline break-all"
+                        >
+                            {equipment.doi}
+                        </a>
+                    </p>
+                </div>
+            )}
+            
+            <div className="prose max-w-none mb-8">
+                <h3 className="text-xl font-bold mb-2">Описание</h3>
+                <p className="text-gray-700 whitespace-pre-line">{equipment.description}</p>
             </div>
-          )}
-
-          <div className="prose max-w-none mb-8">
-            <h3 className="text-xl font-bold mb-2">Описание</h3>
-            <p className="text-gray-700 whitespace-pre-line">{equipment.description}</p>
-          </div>
-          {equipment.specs && (
-            <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
-              <h3 className="text-xl font-bold mb-4">Технические характеристики</h3>
-              <pre className="whitespace-pre-wrap font-sans text-sm text-gray-700">
-                {equipment.specs}
-              </pre>
-            </div>
-          )}
+            {equipment.specs && (
+                <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h3 className="text-xl font-bold mb-4">Технические характеристики</h3>
+                    <pre className="whitespace-pre-wrap font-sans text-sm text-gray-700">
+                        {equipment.specs}
+                    </pre>
+                </div>
+            )}
         </div>
       </div>
 

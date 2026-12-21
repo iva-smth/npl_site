@@ -112,6 +112,10 @@ def _get_fuzzy_field(modes: set[str], config: SearchConfig) -> str | None:
         return config.title_fields[0] if config.title_fields else None
     if 'abstract' in modes:
         return config.body_fields[0] if config.body_fields else None
+    if 'author' in modes:
+        return config.author_fields[0] if config.author_fields else None
+    if 'doi' in modes:
+        return config.doi_fields[0] if config.doi_fields else None
     return None
 
 
@@ -215,8 +219,7 @@ def smart_search(
             )
 
     # === Ступень 5: fuzzy через pg_trgm ===
-    # Поле для fuzzy определяется режимом; для authors/doi fuzzy
-    # отключён (это точные идентификаторы).
+    # Поле для fuzzy определяется режимом.
     fuzzy_field = _get_fuzzy_field(modes, config)
     if fuzzy_field is not None:
         qs = _fuzzy_search(queryset, q_norm, fuzzy_field, threshold=0.3)
