@@ -34,6 +34,11 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
     // Только левая кнопка.
     if (e.button !== 0) return;
 
+    const target = e.target as HTMLElement;
+    if (target.closest('a, button, [data-no-drag]')) {
+      return;
+    }
+
     const el = scrollRef.current;
     if (!el) return;
 
@@ -104,25 +109,37 @@ export function PublicationCarousel({ publications, employeeName }: Props) {
         {publications.map((pub) => (
           <div
             key={pub.id}
-            className="shrink-0 w-72 bg-white border rounded-lg p-4 hover:shadow-md transition-shadow"
+            className="shrink-0 w-72 bg-white border rounded-lg p-4 hover:shadow-md transition-shadow flex flex-col"
           >
-            <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded mb-2 inline-block">
+            <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded mb-2 inline-block w-fit">
               {pub.year}
             </span>
             <h4 className="font-medium text-sm line-clamp-2 mb-2 h-10">
               {pub.title}
             </h4>
-            <p className="text-xs text-gray-500 line-clamp-2 italic">
+            <p className="text-xs text-gray-500 line-clamp-2 italic mb-3 flex-grow">
               {getFullAuthors(pub)}
             </p>
+            
+            {/* Кнопка "Подробнее" с атрибутом data-no-drag */}
+            <Link
+              // ВНИМАНИЕ: Замените pub.id на актуальный идентификатор оборудования, 
+              // если в вашем типе PublicationList есть поле equipment_id или подобное.
+              to={`/equipment/${pub.id}`}
+              className="text-sm text-primary font-medium hover:underline select-none"
+              data-no-drag="true"
+            >
+              Подробнее →
+            </Link>
           </div>
         ))}
 
         <Link
-            to={`/publications?search=${searchQuery}&search_in=authors`}
-            className="snap-start shrink-0 w-72 flex items-center justify-center bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium"
+          to={`/publications?search=${searchQuery}&search_in=authors`}
+          className="snap-start shrink-0 w-72 flex items-center justify-center bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors font-medium"
+          data-no-drag="true"
         >
-            Все публикации сотрудника →
+          Все публикации сотрудника →
         </Link>
       </div>
     </div>
