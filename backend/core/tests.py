@@ -9,6 +9,7 @@ from core.search import (
     smart_search,
 )
 from core.search.layout import (
+    _PHYSICAL_KEYS,
     convert_layout,
     generate_alternative_variants,
     get_layout_variants,
@@ -17,6 +18,7 @@ from core.search.layout import (
 from core.search.normalizer import (
     extract_code_from_query,
     extract_codes_from_title,
+    extract_normalized_code_from_query,
     normalize_text,
 )
 from equipment.models import Equipment
@@ -41,6 +43,19 @@ class NormalizerTests(SimpleTestCase):
         self.assertEqual(extract_code_from_query('DPO70000'), ('dpo', '70000'))
         self.assertIsNone(extract_code_from_query('просто текст'))
 
+    def test_extract_codes_with_digit_first_and_suffix(self):
+        codes = extract_codes_from_title('Датчик 500D и блок ab12cd')
+        self.assertIn('500d', codes)
+        self.assertIn('ab12cd', codes)
+
+    def test_extract_normalized_code_from_query(self):
+        self.assertEqual(extract_normalized_code_from_query('ВК-500'), 'bk500')
+        self.assertEqual(extract_normalized_code_from_query('500D'), '500d')
+        self.assertEqual(extract_normalized_code_from_query('ab12cd'), 'ab12cd')
+        self.assertIsNone(extract_normalized_code_from_query('просто текст'))
+        self.assertIsNone(extract_normalized_code_from_query('abc 123 xyz'))
+        self.assertIsNone(extract_normalized_code_from_query('10.1000/eq1'))
+
 
 class LayoutTests(SimpleTestCase):
     def test_same_key_alternatives(self):
@@ -49,6 +64,23 @@ class LayoutTests(SimpleTestCase):
         self.assertIn('2', get_symbol_alternatives('"'))
         self.assertIn('@', get_symbol_alternatives('"'))
         self.assertEqual(set(get_symbol_alternatives('!')), {'1'})
+
+    def test_every_physical_key_symbols_are_linked(self):
+        for key in _PHYSICAL_KEYS:
+            symbols = set(key)
+            for symbol in symbols:
+                reachable = set(get_symbol_alternatives(symbol)) | {symbol}
+                self.assertTrue(symbols.issubset(reachable))
+
+    def test_collision_keys_alternatives(self):
+        self.assertEqual(
+            set(get_symbol_alternatives(';')),
+            {':', 'ж', 'Ж', '4', '$'},
+        )
+        self.assertEqual(set(get_symbol_alternatives("'")), {'"', 'э', 'Э'})
+        self.assertTrue(
+            {'?', '.', ',', '\\', '|'}.issubset(get_symbol_alternatives('/'))
+        )
 
     def test_convert_layout(self):
         self.assertEqual(convert_layout('ghbdtn', 'en->ru'), 'привет')
@@ -81,6 +113,20 @@ class LayoutTests(SimpleTestCase):
         self.assertLessEqual(len(first), 5)
         self.assertNotIn('ghbdtn! test@2024', first)
 
+    def test_layout_variants_mixed_words(self):
+        variants = get_layout_variants('ghbdtn vbhf', max_variants=8)
+        self.assertIn('привет мира', variants)
+        self.assertIn('привет vbhf', variants)
+
+    def test_layout_variants_long_query(self):
+        query = 'ghbdtn ghbdtn ghbdtn ghbdtn ghbdtn ghbdtn'
+        variants = get_layout_variants(query, max_variants=8)
+        self.assertEqual(
+            variants[0],
+            'привет привет привет привет привет привет',
+        )
+        self.assertLessEqual(len(variants), 8)
+
     def test_alternative_variants_do_not_touch_letters(self):
         variants = generate_alternative_variants('test@2024', max_variants=4)
         self.assertIn('test22024', variants)
@@ -94,6 +140,16 @@ class SmartSearchTests(TestCase):
         result = smart_search(Publication.objects.all(), 'превет', PUBLICATION_SEARCH_CONFIG)
         self.assertEqual(result.match_type, 'fuzzy')
         self.assertEqual(result.queryset.count(), 1)
+
+    def test_query_with_tab_is_normalized(self):
+        publication = Publication.objects.create(title='Привет мир', year=2024)
+        result = smart_search(
+            Publication.objects.all(),
+            'привет\tмир',
+            PUBLICATION_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'exact')
+        self.assertEqual(result.queryset.get().pk, publication.pk)
 
     def test_publication_yo_normalization(self):
         publication = Publication.objects.create(title='Алёхин Алексей', year=2024)

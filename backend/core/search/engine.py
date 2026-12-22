@@ -23,7 +23,7 @@ from django.db.models.functions import Greatest, Lower
 
 from .config import SearchConfig
 from .layout import get_layout_variants
-from .normalizer import extract_code_from_query, normalize_text
+from .normalizer import extract_normalized_code_from_query, normalize_text
 
 
 @dataclass
@@ -228,15 +228,13 @@ def smart_search(
 
     # === Ступень 3: поиск по коду ===
     if config.enable_code_search:
-        code = extract_code_from_query(q)
+        code = extract_normalized_code_from_query(q)
         if code:
-            letters, digits = code
             code_fields = _resolve_code_fields(config, modes)
             qs = _match_code(
                 queryset,
                 code_fields,
-                letters,
-                digits,
+                code,
                 title_fields=rank_fields,
                 secondary_ordering=config.secondary_ordering,
             )
@@ -440,8 +438,7 @@ def _typo_search(
     сходство хотя бы с одним из активных полей. Слова короче порога ищутся
     как точная подстрока (чтобы короткие слова не давали шумных совпадений).
     """
-    q = normalize_text(query)
-    words = q.split()
+    words = _unique_words(query)
     if not words:
         return queryset.none()
 
@@ -472,7 +469,8 @@ def _typo_search(
 
         alias = f'typo_sim_{idx}'
         qs = qs.annotate(**{alias: similarity_expr})
-        qs = qs.filter(**{f'{alias}__gte': config.typo_threshold})
+        threshold = _typo_threshold_for_word(word, config)
+        qs = qs.filter(**{f'{alias}__gte': threshold})
         score_aliases.append(alias)
 
     if not score_aliases:
@@ -495,6 +493,20 @@ def _typo_similarity_expression(word: str, field_name: str):
     return TrigramWordSimilarity(Value(word), field_expr)
 
 
+def _typo_threshold_for_word(word: str, config: SearchConfig) -> float:
+    """Адаптивный порог: короткие слова требуют большей похожести."""
+    threshold = config.typo_threshold
+    if len(word) <= 4:
+        return max(threshold, 0.4)
+    if len(word) <= 6:
+        return max(threshold, 0.35)
+    return threshold
+
+
+def _unique_words(text: str) -> list[str]:
+    return list(dict.fromkeys(normalize_text(text).split()))
+
+
 def _find_first_typo_variant(
     queryset: QuerySet,
     modes: set[str],
@@ -515,7 +527,7 @@ def _find_first_typo_variant(
     qs = queryset
     whens = []
     for variant_idx, (_, v_norm) in enumerate(candidates):
-        words = normalize_text(v_norm).split()
+        words = _unique_words(v_norm)
         if not words:
             continue
 
@@ -538,7 +550,8 @@ def _find_first_typo_variant(
             )
             alias = f'fallback_typo_sim_{variant_idx}_{word_idx}'
             qs = qs.annotate(**{alias: similarity_expr})
-            variant_q &= Q(**{f'{alias}__gte': config.typo_threshold})
+            threshold = _typo_threshold_for_word(word, config)
+            variant_q &= Q(**{f'{alias}__gte': threshold})
 
         if variant_q:
             whens.append(When(variant_q, then=Value(variant_idx)))
@@ -567,21 +580,19 @@ def _find_first_typo_variant(
 def _match_code(
     queryset: QuerySet,
     fields: list[str],
-    letters: str,
-    digits: str,
+    code: str,
     title_fields: list[str] | tuple[str, ...] = (),
     secondary_ordering: tuple[str, ...] = (),
 ) -> QuerySet:
-    """Поиск по коду: компактная нормализованная форма кода в одном из полей."""
-    compact = letters + digits
+    """Поиск по коду: нормализованная форма кода в одном из полей."""
     q = Q()
     for field_name in fields:
-        q |= Q(**{f'{field_name}__icontains': compact})
+        q |= Q(**{f'{field_name}__icontains': code})
     qs = queryset.filter(q)
 
     if title_fields:
         whens = [
-            When(**{f'{field_name}__icontains': compact}, then=Value(1))
+            When(**{f'{field_name}__icontains': code}, then=Value(1))
             for field_name in title_fields
         ]
         qs = qs.annotate(
