@@ -18,7 +18,7 @@
 from dataclasses import dataclass
 
 from django.contrib.postgres.search import TrigramWordSimilarity
-from django.db.models import Case, F, IntegerField, Q, QuerySet, Value, When
+from django.db.models import Case, F, IntegerField, Min, Q, QuerySet, Value, When
 from django.db.models.functions import Greatest, Lower
 
 from .config import SearchConfig
@@ -263,14 +263,12 @@ def smart_search(
         )
 
     # === Ступень 5: варианты раскладки / Shift / Caps ===
-    variants = get_layout_variants(q_norm, max_variants=6)
-    layout_variants_to_try: list[tuple[str, str]] = []
-    tried_norm = {q_norm}
-    for variant in variants:
-        v_norm = normalize_text(variant)
-        if v_norm in tried_norm:
-            continue
-        tried_norm.add(v_norm)
+    layout_candidates = _get_layout_candidates(q_norm, max_variants=6)
+    layout_match = _find_first_layout_match(
+        queryset, active_fields, layout_candidates
+    )
+    if layout_match is not None:
+        variant, v_norm = layout_match
         qs = _apply_icontains_ranked(
             queryset,
             active_fields,
@@ -278,29 +276,30 @@ def smart_search(
             _search_values(v_norm),
             config.secondary_ordering,
         )
-        if qs.exists():
-            return SearchResult(
-                queryset=qs.distinct(),
-                query=query,
-                used_query=variant,
-                match_type='layout',
-                is_approximate=False,
-                search_in=effective_search_in,
-            )
-        layout_variants_to_try.append((variant, v_norm))
+        return SearchResult(
+            queryset=qs.distinct(),
+            query=query,
+            used_query=variant,
+            match_type='layout',
+            is_approximate=False,
+            search_in=effective_search_in,
+        )
 
     # === Ступень 6: опечатки для layout-вариантов ===
-    for variant, v_norm in layout_variants_to_try:
+    typo_variant = _find_first_typo_variant(
+        queryset, modes, config, layout_candidates
+    )
+    if typo_variant is not None:
+        variant, v_norm = typo_variant
         qs = _typo_search(queryset, v_norm, modes, config)
-        if qs.exists():
-            return SearchResult(
-                queryset=qs.distinct(),
-                query=query,
-                used_query=variant,
-                match_type='fuzzy',
-                is_approximate=True,
-                search_in=effective_search_in,
-            )
+        return SearchResult(
+            queryset=qs.distinct(),
+            query=query,
+            used_query=variant,
+            match_type='fuzzy',
+            is_approximate=True,
+            search_in=effective_search_in,
+        )
 
     # Ничего не найдено
     return SearchResult(
@@ -330,6 +329,69 @@ def _resolve_code_fields(config: SearchConfig, modes: set[str]) -> list[str]:
     return fields or (config.code_fields or ['title'])
 
 
+def _icontains_q(fields: list[str], values: list[str]) -> Q:
+    q = Q()
+    for field_name in fields:
+        for value in values:
+            q |= Q(**{f'{field_name}__icontains': value})
+    return q
+
+
+def _get_layout_candidates(
+    q_norm: str,
+    max_variants: int = 6,
+) -> list[tuple[str, str]]:
+    """Готовит уникальные layout-варианты, исключая исходный запрос."""
+    candidates: list[tuple[str, str]] = []
+    tried_norm = {q_norm}
+    for variant in get_layout_variants(q_norm, max_variants=max_variants):
+        v_norm = normalize_text(variant)
+        if v_norm in tried_norm:
+            continue
+        tried_norm.add(v_norm)
+        candidates.append((variant, v_norm))
+    return candidates
+
+
+def _find_first_layout_match(
+    queryset: QuerySet,
+    active_fields: list[str],
+    candidates: list[tuple[str, str]],
+) -> tuple[str, str] | None:
+    """Находит первый по приоритету layout-вариант, давший совпадения.
+
+    Вместо отдельного EXISTS-запроса на каждый вариант выполняет один
+    запрос с CASE-приоритетами и возвращает индекс победившего варианта.
+    """
+    if not candidates or not active_fields:
+        return None
+
+    whens = []
+    for idx, (_, v_norm) in enumerate(candidates):
+        condition = _icontains_q(active_fields, _search_values(v_norm))
+        if condition:
+            whens.append(When(condition, then=Value(idx)))
+    if not whens:
+        return None
+
+    matched = (
+        queryset.annotate(
+            _layout_priority=Case(
+                *whens,
+                default=Value(-1),
+                output_field=IntegerField(),
+            )
+        )
+        .filter(_layout_priority__gte=0)
+    )
+    min_priority = matched.aggregate(min_priority=Min('_layout_priority'))[
+        'min_priority'
+    ]
+    if min_priority is None:
+        return None
+    return candidates[min_priority]
+
+
 def _apply_icontains_ranked(
     queryset: QuerySet,
     fields: list[str],
@@ -344,10 +406,7 @@ def _apply_icontains_ranked(
     if not values or not fields:
         return queryset.none()
 
-    q = Q()
-    for field_name in fields:
-        for value in values:
-            q |= Q(**{f'{field_name}__icontains': value})
+    q = _icontains_q(fields, values)
     qs = queryset.filter(q)
 
     if title_fields:
@@ -401,14 +460,10 @@ def _typo_search(
             qs = qs.filter(word_q)
             continue
 
-        similarity_expressions = []
-        for field_name in fields:
-            # search_text хранится нормализованным (lowercase), остальные поля
-            # приводим к нижнему регистру на стороне БД.
-            field_expr = F(field_name) if field_name == 'search_text' else Lower(field_name)
-            similarity_expressions.append(
-                TrigramWordSimilarity(Value(word), field_expr)
-            )
+        similarity_expressions = [
+            _typo_similarity_expression(word, field_name)
+            for field_name in fields
+        ]
 
         if len(similarity_expressions) == 1:
             similarity_expr = similarity_expressions[0]
@@ -433,6 +488,80 @@ def _typo_search(
         if order_field and order_field not in order_fields:
             order_fields.append(order_field)
     return qs.order_by(*order_fields)
+
+
+def _typo_similarity_expression(word: str, field_name: str):
+    field_expr = F(field_name) if field_name == 'search_text' else Lower(field_name)
+    return TrigramWordSimilarity(Value(word), field_expr)
+
+
+def _find_first_typo_variant(
+    queryset: QuerySet,
+    modes: set[str],
+    config: SearchConfig,
+    candidates: list[tuple[str, str]],
+) -> tuple[str, str] | None:
+    """Находит первый по приоритету layout-вариант с typo-совпадением.
+
+    Один запрос вместо цикла по вариантам с отдельными EXISTS.
+    """
+    if not candidates:
+        return None
+
+    fields = _get_typo_fields(modes, config)
+    if not fields:
+        return None
+
+    qs = queryset
+    whens = []
+    for variant_idx, (_, v_norm) in enumerate(candidates):
+        words = normalize_text(v_norm).split()
+        if not words:
+            continue
+
+        variant_q = Q()
+        for word_idx, word in enumerate(words):
+            if len(word) < config.typo_min_length:
+                word_q = Q()
+                for field_name in fields:
+                    word_q |= Q(**{f'{field_name}__icontains': word})
+                variant_q &= word_q
+                continue
+
+            expressions = [
+                _typo_similarity_expression(word, field_name)
+                for field_name in fields
+            ]
+            similarity_expr = (
+                expressions[0] if len(expressions) == 1
+                else Greatest(*expressions)
+            )
+            alias = f'fallback_typo_sim_{variant_idx}_{word_idx}'
+            qs = qs.annotate(**{alias: similarity_expr})
+            variant_q &= Q(**{f'{alias}__gte': config.typo_threshold})
+
+        if variant_q:
+            whens.append(When(variant_q, then=Value(variant_idx)))
+
+    if not whens:
+        return None
+
+    matched = (
+        qs.annotate(
+            _fallback_typo_priority=Case(
+                *whens,
+                default=Value(-1),
+                output_field=IntegerField(),
+            )
+        )
+        .filter(_fallback_typo_priority__gte=0)
+    )
+    min_priority = matched.aggregate(min_priority=Min('_fallback_typo_priority'))[
+        'min_priority'
+    ]
+    if min_priority is None:
+        return None
+    return candidates[min_priority]
 
 
 def _match_code(

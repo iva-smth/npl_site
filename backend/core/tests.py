@@ -1,4 +1,6 @@
+from django.db import connection
 from django.test import SimpleTestCase, TestCase
+from django.test.utils import CaptureQueriesContext
 
 from core.search import (
     EQUIPMENT_SEARCH_CONFIG,
@@ -181,6 +183,31 @@ class SmartSearchTests(TestCase):
         result = smart_search(Equipment.objects.all(), 'Ghbdtn', EQUIPMENT_SEARCH_CONFIG)
         self.assertEqual(result.match_type, 'layout')
         self.assertEqual(result.queryset.get().pk, equipment.pk)
+
+    def test_layout_typo_fallback(self):
+        equipment = Equipment.objects.create(
+            title='Привет мир',
+            description='Описание',
+        )
+        result = smart_search(
+            Equipment.objects.all(),
+            'ghbdtn vbhf',
+            EQUIPMENT_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'fuzzy')
+        self.assertIsNotNone(result.used_query)
+        self.assertEqual(result.queryset.get().pk, equipment.pk)
+
+    def test_layout_and_fallback_queries_are_batched(self):
+        Equipment.objects.create(title='Совсем другое', description='Описание')
+        with CaptureQueriesContext(connection) as queries:
+            result = smart_search(
+                Equipment.objects.all(),
+                'ghbdtn!@',
+                EQUIPMENT_SEARCH_CONFIG,
+            )
+        self.assertIsNone(result.match_type)
+        self.assertLessEqual(len(queries), 6)
 
     def test_equipment_description_search(self):
         equipment = Equipment.objects.create(
