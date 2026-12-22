@@ -184,7 +184,7 @@ class SmartSearchTests(TestCase):
             'a' * 400,
             PUBLICATION_SEARCH_CONFIG,
         )
-        self.assertLessEqual(len(result.query), 300)
+        self.assertEqual(result.query, 'a' * 300)
 
     def test_rebuild_search_index_after_bulk_create(self):
         Publication.objects.bulk_create(
@@ -412,10 +412,21 @@ class SearchApiTests(TestCase):
 
         response = self.client.get(
             '/api/v1/publications/search/',
+            {'q': 'beta', 'search_in': 'abstract'},
+        )
+        data = response.json()
+        self.assertEqual(data['search_in'], 'abstract')
+        self.assertEqual(data['match_type'], 'exact')
+        self.assertEqual(data['count'], 1)
+
+        response = self.client.get(
+            '/api/v1/publications/search/',
             {'q': 'beta', 'search_in': 'title'},
         )
-        self.assertEqual(response.json()['search_in'], 'title')
-        self.assertEqual(response.json()['count'], 0)
+        data = response.json()
+        self.assertEqual(data['search_in'], 'title')
+        self.assertIsNone(data['match_type'])
+        self.assertEqual(data['count'], 0)
 
         response = self.client.get(
             '/api/v1/publications/search/',
