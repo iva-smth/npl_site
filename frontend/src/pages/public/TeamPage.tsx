@@ -6,6 +6,7 @@ import { EmployeeCard } from '../../components/EmployeeCard';
 import { TeamFilterTree } from '../../components/TeamFilterTree';
 import { SearchHint } from '../../components/SearchHint';
 import { CardGridSkeleton } from '../../components/LoadingStates';
+import { DEFAULT_PAGE_SIZE, Pagination, parsePageSize, type PageSize } from '../../components/Pagination';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { Employee, ResearchDirection } from '../../types';
@@ -17,10 +18,14 @@ export function TeamPage() {
   const searchParam = searchParams.get('search') || '';
   const directionParam = searchParams.get('direction');
   const groupParam = searchParams.get('group');
+  const pageParam = searchParams.get('page');
+  const pageSizeParam = searchParams.get('page_size');
 
   // Фильтры (из URL)
   const selectedDirId = directionParam ? Number(directionParam) : null;
   const selectedGroupId = groupParam ? Number(groupParam) : null;
+  const pageSize = parsePageSize(pageSizeParam);
+  const currentPage = pageParam ? Math.max(1, Number(pageParam) || 1) : 1;
 
   const [directions, setDirections] = useState<ResearchDirection[]>([]);
 
@@ -29,8 +34,10 @@ export function TeamPage() {
     const params: Record<string, string | number | null | undefined> = {};
     if (selectedDirId !== null) params.direction = selectedDirId;
     if (selectedGroupId !== null) params.group = selectedGroupId;
+    if (pageParam) params.page = Number(pageParam);
+    params.page_size = pageSize;
     return params;
-  }, [selectedDirId, selectedGroupId]);
+  }, [selectedDirId, selectedGroupId, pageParam, pageSize]);
 
   // Умный поиск через сервер
   const {
@@ -73,6 +80,7 @@ export function TeamPage() {
           const next = new URLSearchParams(prev);
           if (searchQuery) next.set('search', searchQuery);
           else next.delete('search');
+          next.delete('page');
           return next;
         },
         { replace: true },
@@ -85,23 +93,71 @@ export function TeamPage() {
   // Фильтрация результатов поиска
   const filteredResults = searchData?.results || [];
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (pageParam) {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete('page');
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  };
+
   const handleDirSelect = (id: number | null) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (id !== null) next.set('direction', String(id));
-      else next.delete('direction');
-      next.delete('group'); // Сбрасываем группу атомарно
-      return next;
-    });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id !== null) next.set('direction', String(id));
+        else next.delete('direction');
+        next.delete('group'); // Сбрасываем группу атомарно
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const handleGroupSelect = (dirId: number, groupId: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('direction', String(dirId));
-      next.set('group', String(groupId));
-      return next;
-    });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('direction', String(dirId));
+        next.set('group', String(groupId));
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const handlePageChange = (page: number) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (page <= 1) next.delete('page');
+        else next.set('page', String(page));
+        return next;
+      },
+      { replace: true },
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageSizeChange = (newPageSize: PageSize) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (newPageSize === DEFAULT_PAGE_SIZE) next.delete('page_size');
+        else next.set('page_size', String(newPageSize));
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const handleMobileSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -170,7 +226,7 @@ export function TeamPage() {
               type="text"
               placeholder="Поиск по имени или должности..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-12 pr-10 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-shadow"
             />
             <svg
@@ -184,7 +240,7 @@ export function TeamPage() {
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery('')}
+                onClick={() => handleSearchChange('')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                 title="Очистить"
               >
@@ -199,7 +255,7 @@ export function TeamPage() {
             query={searchQuery}
             usedQuery={searchData?.used_query || null}
             isApproximate={searchData?.is_approximate || false}
-            onReset={() => setSearchQuery('')}
+            onReset={() => handleSearchChange('')}
           />
 
           {searchFetching && searchData && (
@@ -251,6 +307,14 @@ export function TeamPage() {
                   <p className="text-gray-500 text-lg">Сотрудники не найдены</p>
                 </div>
               )}
+              <Pagination
+                page={currentPage}
+                totalPages={Math.max(1, Math.ceil(searchData.count / pageSize))}
+                pageSize={pageSize}
+                totalCount={searchData.count}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+              />
             </div>
           ) : (
             <div className="min-h-[400px]" />

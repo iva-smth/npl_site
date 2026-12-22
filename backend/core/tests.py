@@ -722,7 +722,7 @@ class SearchApiTests(TestCase):
         self.assertIsNone(data['match_type'])
         self.assertEqual(data['search_in'], 'all')
         self.assertGreaterEqual(data['count'], 22)
-        self.assertEqual(len(data['results']), 20)
+        self.assertEqual(len(data['results']), 15)
         self.assertIsNotNone(data['next'])
 
         response = self.client.get(
@@ -731,3 +731,37 @@ class SearchApiTests(TestCase):
         )
         data = response.json()
         self.assertGreaterEqual(len(data['results']), 2)
+
+    def test_page_size_options(self):
+        Publication.objects.bulk_create(
+            [
+                Publication(
+                    title=f'Page size publication {idx:02d}',
+                    slug=f'page-size-publication-{idx:02d}',
+                    year=2024,
+                )
+                for idx in range(40)
+            ]
+        )
+        # Всего 41 публикация (setUp + 40)
+        for page_size, expected_len in [(15, 15), (30, 30), (45, 41)]:
+            with self.subTest(page_size=page_size):
+                response = self.client.get(
+                    '/api/v1/publications/search/',
+                    {'q': '', 'page_size': page_size},
+                )
+                data = response.json()
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(len(data['results']), expected_len)
+
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': '', 'page_size': 20},
+        )
+        self.assertEqual(len(response.json()['results']), 15)
+
+        response = self.client.get(
+            '/api/v1/publications/',
+            {'page_size': 30},
+        )
+        self.assertEqual(len(response.json()['results']), 30)

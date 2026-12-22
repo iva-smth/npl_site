@@ -5,6 +5,7 @@ import { PublicationCard } from '../../components/PublicationCard';
 import { PublicationFilters, ALL_SEARCH_AREAS, type SearchArea,} from '../../components/PublicationFilters';
 import { SearchHint } from '../../components/SearchHint';
 import { ListSkeleton } from '../../components/LoadingStates';
+import { DEFAULT_PAGE_SIZE, Pagination, parsePageSize, type PageSize } from '../../components/Pagination';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { PublicationList } from '../../types';
@@ -18,8 +19,11 @@ export function PublicationsPage() {
   const yearToParam = searchParams.get('year_to');
   const dirParam = searchParams.get('direction');
   const pageParam = searchParams.get('page');
+  const pageSizeParam = searchParams.get('page_size');
   const orderingParam = searchParams.get('ordering');
   const searchParam = searchParams.get('search');
+  const pageSize = parsePageSize(pageSizeParam);
+  const currentPage = pageParam ? Math.max(1, Number(pageParam) || 1) : 1;
   const searchInParam = useMemo(() => {
     const raw = searchParams.get('search_in') || '';
     const parsed = raw
@@ -47,6 +51,7 @@ export function PublicationsPage() {
     if (yearToParam) params.year_to = Number(yearToParam);
     if (dirParam) params.direction = Number(dirParam);
     if (pageParam) params.page = Number(pageParam);
+    params.page_size = pageSize;
     if (orderingParam) params.ordering = orderingParam;
     if (searchInParam) params.search_in = searchInParam;
     return params;
@@ -56,6 +61,7 @@ export function PublicationsPage() {
     yearToParam,
     dirParam,
     pageParam,
+    pageSize,
     orderingParam,
     searchInParam,
   ]);
@@ -144,6 +150,17 @@ export function PublicationsPage() {
     (value: string) => {
       setSearchQuery(value);
 
+      if (pageParam) {
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('page');
+            return next;
+          },
+          { replace: true },
+        );
+      }
+
       if (searchUrlTimerRef.current) {
         clearTimeout(searchUrlTimerRef.current);
         searchUrlTimerRef.current = null;
@@ -159,28 +176,37 @@ export function PublicationsPage() {
         updateFilter('search', value || null);
       }, 400);
     },
-    [setSearchQuery, updateFilter],
+    [setSearchQuery, updateFilter, pageParam, setSearchParams],
   );
 
   // ====== Хендлеры ======
   const handlePageChange = (page: number) => {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('page', String(page));
-      return next;
-    });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (page <= 1) next.delete('page');
+        else next.set('page', String(page));
+        return next;
+      },
+      { replace: true },
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const getPageFromUrl = (url: string | null): number | null => {
-    if (!url) return null;
-    try {
-      const u = new URL(url);
-      return Number(u.searchParams.get('page'));
-    } catch {
-      return null;
-    }
+  const handlePageSizeChange = (newPageSize: PageSize) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (newPageSize === DEFAULT_PAGE_SIZE) next.delete('page_size');
+        else next.set('page_size', String(newPageSize));
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
   };
+
+  const totalPages = Math.max(1, Math.ceil((data?.count ?? 0) / pageSize));
 
   return (
     <div className="container mx-auto px-4 py-8 min-h-screen">
@@ -290,43 +316,11 @@ export function PublicationsPage() {
           ) : data ? (
             <div className={isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
               {data.results.length ? (
-                <>
-                  <div className="space-y-4 mb-8">
-                    {data.results.map((pub) => (
-                      <PublicationCard key={pub.id} pub={pub} />
-                    ))}
-                  </div>
-                  {/* Пагинация */}
-                  {(data.next || data.previous) && (
-                    <div className="flex justify-center items-center gap-2 mt-8">
-                      {data.previous && (
-                        <button
-                          onClick={() => {
-                            const p = getPageFromUrl(data.previous);
-                            if (p) handlePageChange(p);
-                          }}
-                          className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-primary font-medium"
-                        >
-                          ← Назад
-                        </button>
-                      )}
-                      <span className="text-sm text-gray-500 px-4">
-                        Страница {pageParam || 1}
-                      </span>
-                      {data.next && (
-                        <button
-                          onClick={() => {
-                            const p = getPageFromUrl(data.next);
-                            if (p) handlePageChange(p);
-                          }}
-                          className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-primary font-medium"
-                        >
-                          Далее →
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </>
+                <div className="space-y-4 mb-8">
+                  {data.results.map((pub) => (
+                    <PublicationCard key={pub.id} pub={pub} />
+                  ))}
+                </div>
               ) : (
                 <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
                   <p className="text-gray-500 text-lg">Публикации не найдены</p>
@@ -335,6 +329,15 @@ export function PublicationsPage() {
                   </p>
                 </div>
               )}
+
+              <Pagination
+                page={currentPage}
+                totalPages={totalPages}
+                pageSize={pageSize}
+                totalCount={data.count}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+              />
             </div>
           ) : (
             <div className="min-h-[400px]" />

@@ -6,6 +6,7 @@ import { useSmartSearch } from '../../hooks/useSmartSearch';
 import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { CardGridSkeleton } from '../../components/LoadingStates';
 import { SearchHint } from '../../components/SearchHint';
+import { DEFAULT_PAGE_SIZE, Pagination, parsePageSize, type PageSize } from '../../components/Pagination';
 import type {
   Equipment,
   EquipmentCategory,
@@ -131,10 +132,14 @@ export function EquipmentPage() {
   const categoryParam = searchParams.get('category');
   const directionParam = searchParams.get('direction');
   const groupParam = searchParams.get('group');
+  const pageParam = searchParams.get('page');
+  const pageSizeParam = searchParams.get('page_size');
 
   const selectedCategoryId = categoryParam ? Number(categoryParam) : null;
   const selectedDirId = directionParam ? Number(directionParam) : null;
   const selectedGroupId = groupParam ? Number(groupParam) : null;
+  const pageSize = parsePageSize(pageSizeParam);
+  const currentPage = pageParam ? Math.max(1, Number(pageParam) || 1) : 1;
 
   const [categories, setCategories] = useState<EquipmentCategory[]>([]);
   const [directions, setDirections] = useState<EquipmentDirectionWithGroups[]>([]);
@@ -146,8 +151,10 @@ export function EquipmentPage() {
     if (selectedCategoryId !== null) params.category = selectedCategoryId;
     if (selectedDirId !== null) params.direction = selectedDirId;
     if (selectedGroupId !== null) params.group = selectedGroupId;
+    if (pageParam) params.page = Number(pageParam);
+    params.page_size = pageSize;
     return params;
-  }, [selectedCategoryId, selectedDirId, selectedGroupId]);
+  }, [selectedCategoryId, selectedDirId, selectedGroupId, pageParam, pageSize]);
 
   // Умный поиск через сервер
   const {
@@ -207,6 +214,17 @@ export function EquipmentPage() {
     (value: string) => {
       setSearchQuery(value);
 
+      if (pageParam) {
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            next.delete('page');
+            return next;
+          },
+          { replace: true },
+        );
+      }
+
       if (searchUrlTimerRef.current) {
         clearTimeout(searchUrlTimerRef.current);
         searchUrlTimerRef.current = null;
@@ -234,7 +252,7 @@ export function EquipmentPage() {
         updateUrl();
       }, 400);
     },
-    [setSearchQuery, setSearchParams],
+    [setSearchQuery, setSearchParams, pageParam],
   );
 
   const filteredResults = searchData?.results || [];
@@ -245,6 +263,7 @@ export function EquipmentPage() {
         const next = new URLSearchParams(prev);
         if (id !== null) next.set('category', String(id));
         else next.delete('category');
+        next.delete('page');
         return next;
       },
       { replace: true },
@@ -258,6 +277,7 @@ export function EquipmentPage() {
         if (id !== null) next.set('direction', String(id));
         else next.delete('direction');
         next.delete('group');
+        next.delete('page');
         return next;
       },
       { replace: true },
@@ -270,6 +290,33 @@ export function EquipmentPage() {
         const next = new URLSearchParams(prev);
         next.set('direction', String(dirId));
         next.set('group', String(groupId));
+        next.delete('page');
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  const handlePageChange = (page: number) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (page <= 1) next.delete('page');
+        else next.set('page', String(page));
+        return next;
+      },
+      { replace: true },
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePageSizeChange = (newPageSize: PageSize) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (newPageSize === DEFAULT_PAGE_SIZE) next.delete('page_size');
+        else next.set('page_size', String(newPageSize));
+        next.delete('page');
         return next;
       },
       { replace: true },
@@ -290,6 +337,7 @@ export function EquipmentPage() {
         next.delete('category');
         next.delete('direction');
         next.delete('group');
+        next.delete('page');
         return next;
       },
       { replace: true },
@@ -493,53 +541,57 @@ export function EquipmentPage() {
               </button>
             </div>
           ) : searchData ? (
-            <div
-              className={
-                searchFetching
-                  ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 opacity-60 transition-opacity'
-                  : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity'
-              }
-            >
-              {filteredResults.length > 0 ? (
-                filteredResults.map((item) => (
-                  <Link
-                    key={item.id}
-                    to={`/equipment/${item.slug}`}
-                    className="border rounded-lg overflow-hidden hover:shadow-lg transition bg-white flex flex-col h-full"
-                  >
-                    {item.image_url ? (
-                      <img src={item.image_url} alt={item.title} className="w-full h-48 object-cover" />
-                    ) : (
-                      <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">Нет фото</div>
-                    )}
-                    <div className="p-4 flex-grow">
-                      <h2 className="text-xl font-bold mb-2">{item.title}</h2>
-                      <div className="flex flex-wrap gap-1 mb-2">
-                        {item.category && (
-                          <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
-                            {item.category.title}
-                          </span>
-                        )}
-                        {item.group_title && (
-                          <span className="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded">
-                            {item.group_title}
-                          </span>
-                        )}
+            <div className={searchFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredResults.length > 0 ? (
+                  filteredResults.map((item) => (
+                    <Link
+                      key={item.id}
+                      to={`/equipment/${item.slug}`}
+                      className="border rounded-lg overflow-hidden hover:shadow-lg transition bg-white flex flex-col h-full"
+                    >
+                      {item.image_url ? (
+                        <img src={item.image_url} alt={item.title} className="w-full h-48 object-cover" />
+                      ) : (
+                        <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">Нет фото</div>
+                      )}
+                      <div className="p-4 flex-grow">
+                        <h2 className="text-xl font-bold mb-2">{item.title}</h2>
+                        <div className="flex flex-wrap gap-1 mb-2">
+                          {item.category && (
+                            <span className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
+                              {item.category.title}
+                            </span>
+                          )}
+                          {item.group_title && (
+                            <span className="inline-block bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded">
+                              {item.group_title}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-gray-600 text-sm line-clamp-3">{item.description}</p>
                       </div>
-                      <p className="text-gray-600 text-sm line-clamp-3">{item.description}</p>
-                    </div>
-                    <div className="px-4 py-2 bg-gray-50 border-t text-primary font-medium text-sm">
-                      Подробнее &rarr;
-                    </div>
-                  </Link>
-                ))
-              ) : (
-                <div className="col-span-full text-center text-gray-500 py-10">
-                  {hasActiveFilters
-                    ? 'По выбранным фильтрам ничего не найдено.'
-                    : 'Оборудование не найдено.'}
-                </div>
-              )}
+                      <div className="px-4 py-2 bg-gray-50 border-t text-primary font-medium text-sm">
+                        Подробнее &rarr;
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <div className="col-span-full text-center text-gray-500 py-10">
+                    {hasActiveFilters
+                      ? 'По выбранным фильтрам ничего не найдено.'
+                      : 'Оборудование не найдено.'}
+                  </div>
+                )}
+              </div>
+              <Pagination
+                page={currentPage}
+                totalPages={Math.max(1, Math.ceil(searchData.count / pageSize))}
+                pageSize={pageSize}
+                totalCount={searchData.count}
+                onPageChange={handlePageChange}
+                onPageSizeChange={handlePageSizeChange}
+              />
             </div>
           ) : (
             <div className="min-h-[400px]" />
