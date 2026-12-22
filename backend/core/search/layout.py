@@ -100,26 +100,45 @@ LAYOUT_MAP_EN_TO_RU, LAYOUT_MAP_RU_TO_EN = _generate_layout_maps()
 # ============================================================================
 def _generate_key_alternatives() -> Dict[str, List[str]]:
     """
-    Генерирует альтернативы для каждого символа.
-    Альтернативы — это все символы с той же физической клавиши
-    (кроме самого символа).
+    Генерирует альтернативы для каждого символа — все символы, которые
+    можно набрать на той же физической клавише (в любой раскладке и с любым Shift).
+
+    Если символ встречается на НЕСКОЛЬКИХ физических клавишах
+    (';', ':', ',', '.', '/'), альтернативы берутся с ОБЕИХ клавиш:
+    мы не знаем, на какой именно клавише набрал пользователь, поэтому
+    для поиска корректно рассматривать все варианты.
+
+    Порядок: сначала альтернативы с «домашней» клавиши
+    (en_lower > en_upper > ru_lower > ru_upper), затем — с остальных.
+    Это гарантирует, что при ограничении max_variants первыми
+    окажутся наиболее вероятные альтернативы.
     """
+    # 1. «Домашняя» клавиша для каждого символа — по приоритету позиции
+    home_key: Dict[str, Tuple[str, str, str, str]] = {}
+    for pos in range(4):
+        for key in _PHYSICAL_KEYS:
+            sym = key[pos]
+            if sym not in home_key:
+                home_key[sym] = key
+
+    # 2. Сначала — альтернативы с домашней клавиши
     alternatives: Dict[str, List[str]] = {}
-    
+    for sym, key in home_key.items():
+        alts: List[str] = []
+        for alt in key:
+            if alt != sym and alt not in alts:
+                alts.append(alt)
+        alternatives[sym] = alts
+
+    # 3. Затем — с остальных клавиш, где встречается символ
     for en_lower, en_upper, ru_lower, ru_upper in _PHYSICAL_KEYS:
-        # Все символы на этой физической клавише
-        all_symbols = [en_lower, en_upper, ru_lower, ru_upper]
-        
-        # Для каждого символа альтернативы — это остальные символы с той же клавиши
-        for symbol in all_symbols:
-            if symbol not in alternatives:
-                alternatives[symbol] = []
-            
-            # Добавляем все остальные символы с этой клавиши
-            for alt in all_symbols:
-                if alt != symbol and alt not in alternatives[symbol]:
-                    alternatives[symbol].append(alt)
-    
+        for sym in (en_lower, en_upper, ru_lower, ru_upper):
+            if sym not in alternatives:
+                alternatives[sym] = []
+            for alt in (en_lower, en_upper, ru_lower, ru_upper):
+                if alt != sym and alt not in alternatives[sym]:
+                    alternatives[sym].append(alt)
+
     return alternatives
 
 KEY_ALTERNATIVES: Dict[str, List[str]] = _generate_key_alternatives()
