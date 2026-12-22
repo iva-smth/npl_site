@@ -3,10 +3,11 @@
 Каскадный движок поиска.
 Порядок ступеней:
 1. Exact / prefix match (icontains)
-2. Варианты раскладки → icontains
+2. Multi-word: все точные слова запроса должны встретиться
 3. Поиск по буквенно-цифровому коду (если включено)
-4. Multi-word: все слова запроса должны встретиться
-5. Fuzzy: триграммное сходство через pg_trgm
+4. Учёт опечаток: пословный pg_trgm по нормализованному search_text
+5. Варианты раскладки / Shift / Caps → icontains
+6. Fuzzy fallback: опечатки для layout-вариантов
 
 Режимы области поиска (search_in):
 - 'all'      — по всем exact_fields (title + abstract + авторы + doi),
@@ -17,7 +18,8 @@
 from dataclasses import dataclass
 
 from django.contrib.postgres.search import TrigramWordSimilarity
-from django.db.models import Case, IntegerField, Q, QuerySet, Value, When
+from django.db.models import Case, F, IntegerField, Q, QuerySet, Value, When
+from django.db.models.functions import Greatest, Lower
 
 from .config import SearchConfig
 from .layout import get_layout_variants
@@ -32,9 +34,6 @@ class SearchResult:
     used_query: str | None = None
     match_type: str | None = None
     is_approximate: bool = False
-
-
-VALID_SEARCH_AREAS = ('title', 'abstract', 'authors', 'doi')
 
 
 def _parse_search_in(search_in: str, config: SearchConfig) -> set[str]:
@@ -65,10 +64,20 @@ def _parse_search_in(search_in: str, config: SearchConfig) -> set[str]:
     return valid if valid else {'all'}
 
 
+def _dedupe_fields(fields: list[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for field_name in fields:
+        if field_name not in seen:
+            seen.add(field_name)
+            result.append(field_name)
+    return result
+
+
 def _get_active_fields(modes: set[str], config: SearchConfig) -> list[str]:
     """Объединение полей всех активных режимов (без дубликатов)."""
     if 'all' in modes:
-        return config.exact_fields
+        return list(config.exact_fields)
 
     fields: list[str] = []
     if 'title' in modes:
@@ -79,14 +88,31 @@ def _get_active_fields(modes: set[str], config: SearchConfig) -> list[str]:
         fields.extend(config.author_fields)
     if 'doi' in modes:
         fields.extend(config.doi_fields)
+    return _dedupe_fields(fields)
 
-    seen: set[str] = set()
-    result: list[str] = []
-    for f in fields:
-        if f not in seen:
-            seen.add(f)
-            result.append(f)
-    return result
+
+def _get_typo_fields(modes: set[str], config: SearchConfig) -> list[str]:
+    """Поля для typo-ступени с учётом search_in.
+
+    Для 'all' используется typo_fields (обычно нормализованный search_text).
+    Для областей — их собственные поля. DOI исключён: триграммы на
+    идентификаторах дают ложные совпадения.
+    """
+    if 'all' in modes:
+        if config.typo_fields:
+            return list(config.typo_fields)
+        if 'search_text' in config.exact_fields:
+            return ['search_text']
+        return []
+
+    fields: list[str] = []
+    if 'title' in modes:
+        fields.extend(config.title_fields)
+    if 'abstract' in modes:
+        fields.extend(config.body_fields)
+    if 'authors' in modes:
+        fields.extend(config.author_fields)
+    return _dedupe_fields(fields)
 
 
 def _should_rank_by_title(modes: set[str], rank_by_title: bool) -> bool:
@@ -99,24 +125,18 @@ def _should_rank_by_title(modes: set[str], rank_by_title: bool) -> bool:
     return 'title' in modes and len(modes) > 1
 
 
-def _get_fuzzy_field(modes: set[str], config: SearchConfig) -> str | None:
-    """Поле для fuzzy-ступени. None — fuzzy отключён.
+def _search_values(q_norm: str) -> list[str]:
+    """Варианты запроса для icontains.
 
-    Приоритет: all → search_text, title → title_fields[0],
-    abstract → body_fields[0]. Если только authors/doi — fuzzy
-    отключён: триграммы на идентификаторах дают ложные совпадения.
+    Индекс/поля в БД могут содержать как «е», так и «ё», поэтому для
+    нормализованного запроса с «е» пробуем также вариант с «ё».
     """
-    if 'all' in modes:
-        return 'search_text'
-    if 'title' in modes:
-        return config.title_fields[0] if config.title_fields else None
-    if 'abstract' in modes:
-        return config.body_fields[0] if config.body_fields else None
-    if 'author' in modes:
-        return config.author_fields[0] if config.author_fields else None
-    if 'doi' in modes:
-        return config.doi_fields[0] if config.doi_fields else None
-    return None
+    values = [q_norm]
+    if 'е' in q_norm:
+        yo_value = q_norm.replace('е', 'ё')
+        if yo_value not in values:
+            values.append(yo_value)
+    return values
 
 
 def smart_search(
@@ -154,10 +174,11 @@ def smart_search(
     )
 
     q_norm = normalize_text(q)
+    q_values = _search_values(q_norm)
 
     # === Ступень 1: точное вхождение ===
     qs = _apply_icontains_ranked(
-        queryset, active_fields, rank_fields, q_norm, config.secondary_ordering
+        queryset, active_fields, rank_fields, q_values, config.secondary_ordering
     )
     if qs.exists():
         return SearchResult(
@@ -168,15 +189,61 @@ def smart_search(
             is_approximate=False,
         )
 
-    # === Ступень 2: варианты раскладки ===
-    variants = get_layout_variants(q, max_variants=6)
-    layout_variants_to_try = []
+    # === Ступень 2: multi-word exact (все слова должны встретиться) ===
+    words = q_norm.split()
+    if len(words) > 1:
+        qs = _match_all_words(queryset, active_fields, words)
+        if qs.exists():
+            return SearchResult(
+                queryset=qs.distinct(),
+                query=query,
+                used_query=q,
+                match_type='multiword',
+                is_approximate=True,
+            )
+
+    # === Ступень 3: поиск по коду ===
+    if config.enable_code_search:
+        code = extract_code_from_query(q)
+        if code:
+            letters, digits = code
+            code_fields = _resolve_code_fields(config, modes)
+            qs = _match_code(queryset, code_fields, letters, digits)
+            if qs.exists():
+                return SearchResult(
+                    queryset=qs.distinct(),
+                    query=query,
+                    used_query=q,
+                    match_type='code',
+                    is_approximate=True,
+                )
+
+    # === Ступень 4: опечатки (pg_trgm, пословно) ===
+    qs = _typo_search(queryset, q_norm, modes, config)
+    if qs.exists():
+        return SearchResult(
+            queryset=qs.distinct(),
+            query=query,
+            used_query=None,
+            match_type='fuzzy',
+            is_approximate=True,
+        )
+
+    # === Ступень 5: варианты раскладки / Shift / Caps ===
+    variants = get_layout_variants(q_norm, max_variants=6)
+    layout_variants_to_try: list[tuple[str, str]] = []
+    tried_norm = {q_norm}
     for variant in variants:
-        if variant == q:
-            continue
         v_norm = normalize_text(variant)
+        if v_norm in tried_norm:
+            continue
+        tried_norm.add(v_norm)
         qs = _apply_icontains_ranked(
-            queryset, active_fields, rank_fields, v_norm, config.secondary_ordering
+            queryset,
+            active_fields,
+            rank_fields,
+            _search_values(v_norm),
+            config.secondary_ordering,
         )
         if qs.exists():
             return SearchResult(
@@ -188,60 +255,17 @@ def smart_search(
             )
         layout_variants_to_try.append((variant, v_norm))
 
-    # === Ступень 3: поиск по коду ===
-    if config.enable_code_search:
-        code = extract_code_from_query(q)
-        if code:
-            letters, digits = code
-            code_fields = _resolve_code_fields(config, search_in)
-            qs = _match_code(queryset, code_fields, letters, digits)
-            if qs.exists():
-                return SearchResult(
-                    queryset=qs.distinct(),
-                    query=query,
-                    used_query=q,
-                    match_type='code',
-                    is_approximate=True,
-                )
-
-    # === Ступень 4: multi-word ===
-    words = q_norm.split()
-    if len(words) > 1:
-        multiword_fields = active_fields[:3] if 'all' in modes else active_fields
-        qs = _match_all_words(queryset, multiword_fields, words)
+    # === Ступень 6: опечатки для layout-вариантов ===
+    for variant, v_norm in layout_variants_to_try:
+        qs = _typo_search(queryset, v_norm, modes, config)
         if qs.exists():
             return SearchResult(
                 queryset=qs.distinct(),
                 query=query,
-                used_query=q,
-                match_type='multiword',
-                is_approximate=True,
-            )
-
-    # === Ступень 5: fuzzy через pg_trgm ===
-    # Поле для fuzzy определяется режимом.
-    fuzzy_field = _get_fuzzy_field(modes, config)
-    if fuzzy_field is not None:
-        qs = _fuzzy_search(queryset, q_norm, fuzzy_field, threshold=0.3)
-        if qs.exists():
-            return SearchResult(
-                queryset=qs.distinct(),
-                query=query,
-                used_query=None,
+                used_query=variant,
                 match_type='fuzzy',
                 is_approximate=True,
             )
-
-        for variant, v_norm in layout_variants_to_try:
-            qs = _fuzzy_search(queryset, v_norm, fuzzy_field, threshold=0.3)
-            if qs.exists():
-                return SearchResult(
-                    queryset=qs.distinct(),
-                    query=query,
-                    used_query=variant,
-                    match_type='fuzzy',
-                    is_approximate=True,
-                )
 
     # Ничего не найдено
     return SearchResult(
@@ -251,46 +275,57 @@ def smart_search(
     )
 
 
-def _resolve_code_fields(config: SearchConfig, search_in: str) -> list[str]:
-    """Поля для ступени 'code' с учётом search_in."""
-    if search_in == 'title' and config.title_fields:
-        return config.title_fields
-    if search_in == 'abstract' and config.body_fields:
-        return config.body_fields
-    return config.code_fields or ['title']
+def _resolve_code_fields(config: SearchConfig, modes: set[str]) -> list[str]:
+    """Поля для ступени 'code' с учётом разобранных режимов."""
+    if 'all' in modes:
+        return config.code_fields or ['title']
+
+    fields: list[str] = []
+    if 'title' in modes:
+        fields.extend(config.title_fields)
+    if 'abstract' in modes:
+        fields.extend(config.body_fields)
+    if 'authors' in modes:
+        fields.extend(config.author_fields)
+    if 'doi' in modes:
+        fields.extend(config.doi_fields)
+
+    fields = _dedupe_fields(fields)
+    return fields or (config.code_fields or ['title'])
 
 
 def _apply_icontains_ranked(
     queryset: QuerySet,
     fields: list[str],
     title_fields: list[str],
-    value: str,
+    values: str | list[str],
     secondary_ordering: tuple[str, ...] = (),
 ) -> QuerySet:
-    """icontains по списку полей через OR + опциональное ранжирование.
-
-    Если title_fields непусто — аннотирует _title_match (1 = совпадение
-    в одном из title_fields, 0 = нет) и сортирует: сначала по _title_match
-    desc, затем по secondary_ordering (годы/даты из конфига).
-    Если title_fields пусто — просто filter без сортировки (порядок из
-    queryset сохраняется).
-    """
-    if not value or not fields:
+    """icontains по списку полей через OR + опциональное ранжирование."""
+    if isinstance(values, str):
+        values = [values]
+    values = [v for v in values if v]
+    if not values or not fields:
         return queryset.none()
 
     q = Q()
     for field_name in fields:
-        q |= Q(**{f'{field_name}__icontains': value})
+        for value in values:
+            q |= Q(**{f'{field_name}__icontains': value})
     qs = queryset.filter(q)
 
     if title_fields:
-        whens = [
-            When(**{f'{f}__icontains': value}, then=Value(1))
-            for f in title_fields
-        ]
+        whens = []
+        for field_name in title_fields:
+            title_q = Q()
+            for value in values:
+                title_q |= Q(**{f'{field_name}__icontains': value})
+            whens.append(When(title_q, then=Value(1)))
         qs = (
             qs.annotate(
-                _title_match=Case(*whens, default=Value(0), output_field=IntegerField())
+                _title_match=Case(
+                    *whens, default=Value(0), output_field=IntegerField()
+                )
             )
             .order_by('-_title_match', *secondary_ordering)
         )
@@ -298,18 +333,78 @@ def _apply_icontains_ranked(
     return qs
 
 
+def _typo_search(
+    queryset: QuerySet,
+    query: str,
+    modes: set[str],
+    config: SearchConfig,
+) -> QuerySet:
+    """Пословный typo-поиск через pg_trgm.
+
+    Каждое слово запроса длиной >= typo_min_length должно иметь достаточное
+    сходство хотя бы с одним из активных полей. Слова короче порога ищутся
+    как точная подстрока (чтобы короткие слова не давали шумных совпадений).
+    """
+    q = normalize_text(query)
+    words = q.split()
+    if not words:
+        return queryset.none()
+
+    fields = _get_typo_fields(modes, config)
+    if not fields:
+        return queryset.none()
+
+    qs = queryset
+    score_aliases: list[str] = []
+
+    for idx, word in enumerate(words):
+        if len(word) < config.typo_min_length:
+            word_q = Q()
+            for field_name in fields:
+                word_q |= Q(**{f'{field_name}__icontains': word})
+            qs = qs.filter(word_q)
+            continue
+
+        similarity_expressions = []
+        for field_name in fields:
+            # search_text хранится нормализованным (lowercase), остальные поля
+            # приводим к нижнему регистру на стороне БД.
+            field_expr = F(field_name) if field_name == 'search_text' else Lower(field_name)
+            similarity_expressions.append(
+                TrigramWordSimilarity(Value(word), field_expr)
+            )
+
+        if len(similarity_expressions) == 1:
+            similarity_expr = similarity_expressions[0]
+        else:
+            similarity_expr = Greatest(*similarity_expressions)
+
+        alias = f'typo_sim_{idx}'
+        qs = qs.annotate(**{alias: similarity_expr})
+        qs = qs.filter(**{f'{alias}__gte': config.typo_threshold})
+        score_aliases.append(alias)
+
+    if not score_aliases:
+        return qs
+
+    score_expr = F(score_aliases[0])
+    for alias in score_aliases[1:]:
+        score_expr = score_expr + F(alias)
+    qs = qs.annotate(typo_score=score_expr)
+
+    order_fields = ['-typo_score']
+    for order_field in (*config.secondary_ordering, *queryset.query.order_by):
+        if order_field and order_field not in order_fields:
+            order_fields.append(order_field)
+    return qs.order_by(*order_fields)
+
+
 def _match_code(queryset: QuerySet, fields: list[str], letters: str, digits: str) -> QuerySet:
-    """Поиск по коду: и буквы, и цифры должны встретиться в одном из полей."""
+    """Поиск по коду: компактная нормализованная форма кода в одном из полей."""
+    compact = letters + digits
     q = Q()
     for field_name in fields:
-        q |= Q(**{
-            f'{field_name}__icontains': letters,
-        }) & Q(**{
-            f'{field_name}__icontains': digits,
-        })
-    code_compact = letters + digits
-    for field_name in fields:
-        q |= Q(**{f'{field_name}__icontains': code_compact})
+        q |= Q(**{f'{field_name}__icontains': compact})
     return queryset.filter(q)
 
 
@@ -320,32 +415,10 @@ def _match_all_words(queryset: QuerySet, fields: list[str], words: list[str]) ->
         if len(word) < 2:
             continue
         q_word = Q()
-        for field_name in fields:
-            q_word |= Q(**{f'{field_name}__icontains': word})
+        for value in _search_values(word):
+            for field_name in fields:
+                q_word |= Q(**{f'{field_name}__icontains': value})
         q_combined &= q_word
     if not q_combined:
         return queryset.none()
     return queryset.filter(q_combined)
-
-
-def _fuzzy_search(
-    queryset: QuerySet,
-    query: str,
-    similarity_field: str | None,
-    threshold: float = 0.3,
-) -> QuerySet:
-    """
-    Fuzzy-поиск через pg_trgm по одному полю.
-    """
-    if similarity_field is None:
-        return queryset.none()
-    
-    if len(query) < 4:
-        return queryset.none()
-        
-    return (
-        queryset
-        .annotate(similarity=TrigramWordSimilarity(Value(query), similarity_field))
-        .filter(similarity__gte=threshold)
-        .order_by('-similarity')
-    )

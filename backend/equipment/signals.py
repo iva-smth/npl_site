@@ -1,22 +1,22 @@
 # equipment/signals.py
 from django.db.models.signals import post_save, m2m_changed
 from django.dispatch import receiver
+from core.search.normalizer import extract_codes_from_title, normalize_text
 from .models import Equipment
 
 
 def update_equipment_search_text(instance, **kwargs):
-    """Обновляет search_text при сохранении Equipment"""
+    """Обновляет нормализованный search_text при сохранении Equipment"""
     parts = [
         instance.title or '',
     ]
-    
+
     # Извлекаем буквенно-цифровой код из title
-    from core.search.normalizer import extract_codes_from_title
     codes = extract_codes_from_title(instance.title)
     parts.extend(codes)
-    
+
     # Объединяем и сохраняем
-    instance.search_text = ' '.join(filter(None, parts))
+    instance.search_text = normalize_text(' '.join(filter(None, parts)))
     
     # Сохраняем без вызова сигналов (чтобы избежать рекурсии)
     Equipment.objects.filter(pk=instance.pk).update(search_text=instance.search_text)

@@ -1,15 +1,16 @@
 # team/signals.py
 from django.db.models.signals import post_save
 from django.dispatch import receiver
+from core.search.normalizer import normalize_text
 from .models import Employee
 
 
 def update_employee_search_text(instance, **kwargs):
-    """Обновляет search_text при сохранении Employee"""
+    """Обновляет нормализованный search_text при сохранении Employee"""
     parts = [
         instance.full_name or '',
     ]
-    
+
     # Добавляем email только если он открыт
     if instance.show_email and instance.email:
         parts.append(instance.email)
@@ -19,7 +20,7 @@ def update_employee_search_text(instance, **kwargs):
         parts.append(instance.phone)
 
     # Объединяем и сохраняем
-    instance.search_text = ' '.join(filter(None, parts))
+    instance.search_text = normalize_text(' '.join(filter(None, parts)))
     Employee.objects.filter(pk=instance.pk).update(search_text=instance.search_text)
 
 

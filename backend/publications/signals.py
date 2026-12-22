@@ -1,23 +1,24 @@
 # publications/signals.py
 from django.db.models.signals import post_save, m2m_changed
 from django.dispatch import receiver
+from core.search.normalizer import normalize_text
 from .models import Publication
 
 
 def update_publication_search_text(instance, **kwargs):
-    """Обновляет search_text при сохранении Publication"""
+    """Обновляет нормализованный search_text при сохранении Publication"""
     parts = [
         instance.title or '',
         instance.abstract or '',
         instance.doi or '',
-        instance.external_authors or '',   # ← добавлено
+        instance.external_authors or '',
     ]
 
     # Добавляем имена сотрудников-авторов
     for emp in instance.authors_employees.all():
         parts.append(emp.full_name)
 
-    instance.search_text = ' '.join(filter(None, parts))
+    instance.search_text = normalize_text(' '.join(filter(None, parts)))
     Publication.objects.filter(pk=instance.pk).update(search_text=instance.search_text)
 
 

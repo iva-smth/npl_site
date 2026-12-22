@@ -3,6 +3,7 @@
 Нормализация текста для поиска:
 - приведение к нижнему регистру
 - замена ё → е
+- схлопывание любых пробелов (включая Tab и переводы строк)
 - извлечение буквенно-цифровых кодов из title
 - гомоглифы кириллица ↔ латиница
 """
@@ -28,17 +29,18 @@ CODE_PATTERN = re.compile(
 
 
 def normalize_text(text: str) -> str:
-    """Базовая нормализация: lower + ё→е"""
+    """Базовая нормализация: lower + ё→е + схлопывание пробелов."""
     if not text:
         return ''
-    return text.lower().replace('ё', 'е')
+    normalized = text.lower().replace('ё', 'е')
+    return ' '.join(normalized.split())
 
 
 def normalize_code(text: str) -> str:
     """
     Нормализация кода: lower, ё→е, удаление разделителей,
     гомоглифы кириллицы → латиница.
-    Пример: "ИУЭ-1" → "iue1", "ВК 500" → "vk500"
+    Пример: "ИУЭ-1" → "иyэ1", "ВК 500" → "bk500"
     """
     if not text:
         return ''
@@ -51,7 +53,14 @@ def extract_codes_from_title(title: str) -> list[str]:
     """Извлекает все буквенно-цифровые коды из title в нормализованном виде."""
     if not title:
         return []
-    return [normalize_code(m[0] + m[1]) for m in CODE_PATTERN.findall(title)]
+    codes: list[str] = []
+    seen: set[str] = set()
+    for letters, digits in CODE_PATTERN.findall(title):
+        code = normalize_code(letters + digits)
+        if code and code not in seen:
+            seen.add(code)
+            codes.append(code)
+    return codes
 
 
 def extract_code_from_query(query: str) -> tuple[str, str] | None:
@@ -60,7 +69,9 @@ def extract_code_from_query(query: str) -> tuple[str, str] | None:
     возвращает (буквы_латиницей, цифры) в нормализованном виде.
     Иначе None.
     """
-    q = normalize_text(query).strip()
+    q = normalize_text(query)
+    if not q:
+        return None
     q_compact = re.sub(r'[-\s.]+', '', q)
     letters = re.sub(r'[^a-zа-я]', '', q_compact)
     digits = re.sub(r'[^0-9]', '', q_compact)
