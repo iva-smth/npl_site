@@ -550,9 +550,9 @@ class FixtureDataTests(TestCase):
                     verbosity=0,
                 )
 
-        self.assertEqual(Publication.objects.count(), 20)
-        self.assertEqual(Equipment.objects.count(), 12)
-        self.assertEqual(Employee.objects.count(), 6)
+        self.assertEqual(Publication.objects.count(), 600)
+        self.assertEqual(Equipment.objects.count(), 150)
+        self.assertEqual(Employee.objects.count(), 80)
         self.assertFalse(Publication.objects.filter(search_text='').exists())
         self.assertFalse(Equipment.objects.filter(search_text='').exists())
         self.assertFalse(Employee.objects.filter(search_text='').exists())

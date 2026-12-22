@@ -280,5 +280,2351 @@
       "created_at": "2026-01-01T10:00:00Z",
       "updated_at": "2026-01-01T10:00:00Z"
     }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 13,
+    "fields": {
+      "title": "Источник питания лабораторный УСТ-013",
+      "slug": "gen-equipment-13",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-013.",
+      "specs": "Модель: УСТ-013\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 1,
+      "group": 1,
+      "doi": "10.1000/equipment.13",
+      "created_at": "2025-02-01T10:00:00Z",
+      "updated_at": "2025-02-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 14,
+    "fields": {
+      "title": "Высоковольтный блок усиленный EQ0014",
+      "slug": "gen-equipment-14",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0014.",
+      "specs": "Модель: EQ0014\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-02-03T10:00:00Z",
+      "updated_at": "2025-02-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 15,
+    "fields": {
+      "title": "Импульсный генератор исследовательский УСТ-015",
+      "slug": "gen-equipment-15",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-015.",
+      "specs": "Модель: УСТ-015\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-02-05T10:00:00Z",
+      "updated_at": "2025-02-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 16,
+    "fields": {
+      "title": "Диагностический комплекс модульный EQ0016",
+      "slug": "gen-equipment-16",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0016.",
+      "specs": "Модель: EQ0016\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-02-07T10:00:00Z",
+      "updated_at": "2025-02-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 17,
+    "fields": {
+      "title": "Цифровой осциллограф компактный УСТ-017",
+      "slug": "gen-equipment-17",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-017.",
+      "specs": "Модель: УСТ-017\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-02-09T10:00:00Z",
+      "updated_at": "2025-02-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 18,
+    "fields": {
+      "title": "Оптический спектрометр прецизионный EQ0018",
+      "slug": "gen-equipment-18",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0018.",
+      "specs": "Модель: EQ0018\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-02-11T10:00:00Z",
+      "updated_at": "2025-02-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 19,
+    "fields": {
+      "title": "Вакуумная система высокоскоростной УСТ-019",
+      "slug": "gen-equipment-19",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-019.",
+      "specs": "Модель: УСТ-019\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-02-13T10:00:00Z",
+      "updated_at": "2025-02-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 20,
+    "fields": {
+      "title": "Вакуумный насос универсальный EQ0020",
+      "slug": "gen-equipment-20",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0020.",
+      "specs": "Модель: EQ0020\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 2,
+      "group": 4,
+      "doi": "10.1000/equipment.20",
+      "created_at": "2025-02-15T10:00:00Z",
+      "updated_at": "2025-02-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 21,
+    "fields": {
+      "title": "Вакуумная камера лабораторный УСТ-021",
+      "slug": "gen-equipment-21",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-021.",
+      "specs": "Модель: УСТ-021\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-02-17T10:00:00Z",
+      "updated_at": "2025-02-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 22,
+    "fields": {
+      "title": "Плазменный генератор усиленный EQ0022",
+      "slug": "gen-equipment-22",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0022.",
+      "specs": "Модель: EQ0022\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-02-19T10:00:00Z",
+      "updated_at": "2025-02-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 23,
+    "fields": {
+      "title": "Источник питания исследовательский УСТ-023",
+      "slug": "gen-equipment-23",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-023.",
+      "specs": "Модель: УСТ-023\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-02-21T10:00:00Z",
+      "updated_at": "2025-02-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 24,
+    "fields": {
+      "title": "Высоковольтный блок модульный EQ0024",
+      "slug": "gen-equipment-24",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0024.",
+      "specs": "Модель: EQ0024\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-02-23T10:00:00Z",
+      "updated_at": "2025-02-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 25,
+    "fields": {
+      "title": "Импульсный генератор компактный УСТ-025",
+      "slug": "gen-equipment-25",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-025.",
+      "specs": "Модель: УСТ-025\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-02-25T10:00:00Z",
+      "updated_at": "2025-02-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 26,
+    "fields": {
+      "title": "Диагностический комплекс прецизионный EQ0026",
+      "slug": "gen-equipment-26",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0026.",
+      "specs": "Модель: EQ0026\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-02-27T10:00:00Z",
+      "updated_at": "2025-02-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 27,
+    "fields": {
+      "title": "Цифровой осциллограф высокоскоростной УСТ-027",
+      "slug": "gen-equipment-27",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-027.",
+      "specs": "Модель: УСТ-027\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 3,
+      "group": 5,
+      "doi": "10.1000/equipment.27",
+      "created_at": "2025-03-01T10:00:00Z",
+      "updated_at": "2025-03-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 28,
+    "fields": {
+      "title": "Оптический спектрометр универсальный EQ0028",
+      "slug": "gen-equipment-28",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0028.",
+      "specs": "Модель: EQ0028\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-03-03T10:00:00Z",
+      "updated_at": "2025-03-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 29,
+    "fields": {
+      "title": "Вакуумная система лабораторный УСТ-029",
+      "slug": "gen-equipment-29",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-029.",
+      "specs": "Модель: УСТ-029\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-03-05T10:00:00Z",
+      "updated_at": "2025-03-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 30,
+    "fields": {
+      "title": "Вакуумный насос усиленный EQ0030",
+      "slug": "gen-equipment-30",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0030.",
+      "specs": "Модель: EQ0030\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-03-07T10:00:00Z",
+      "updated_at": "2025-03-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 31,
+    "fields": {
+      "title": "Вакуумная камера исследовательский УСТ-031",
+      "slug": "gen-equipment-31",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-031.",
+      "specs": "Модель: УСТ-031\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-03-09T10:00:00Z",
+      "updated_at": "2025-03-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 32,
+    "fields": {
+      "title": "Плазменный генератор модульный EQ0032",
+      "slug": "gen-equipment-32",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0032.",
+      "specs": "Модель: EQ0032\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-03-11T10:00:00Z",
+      "updated_at": "2025-03-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 33,
+    "fields": {
+      "title": "Источник питания компактный УСТ-033",
+      "slug": "gen-equipment-33",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-033.",
+      "specs": "Модель: УСТ-033\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-03-13T10:00:00Z",
+      "updated_at": "2025-03-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 34,
+    "fields": {
+      "title": "Высоковольтный блок прецизионный EQ0034",
+      "slug": "gen-equipment-34",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0034.",
+      "specs": "Модель: EQ0034\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 4,
+      "group": 8,
+      "doi": "10.1000/equipment.34",
+      "created_at": "2025-03-15T10:00:00Z",
+      "updated_at": "2025-03-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 35,
+    "fields": {
+      "title": "Импульсный генератор высокоскоростной УСТ-035",
+      "slug": "gen-equipment-35",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-035.",
+      "specs": "Модель: УСТ-035\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-03-17T10:00:00Z",
+      "updated_at": "2025-03-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 36,
+    "fields": {
+      "title": "Диагностический комплекс универсальный EQ0036",
+      "slug": "gen-equipment-36",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0036.",
+      "specs": "Модель: EQ0036\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-03-19T10:00:00Z",
+      "updated_at": "2025-03-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 37,
+    "fields": {
+      "title": "Цифровой осциллограф лабораторный УСТ-037",
+      "slug": "gen-equipment-37",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-037.",
+      "specs": "Модель: УСТ-037\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-03-21T10:00:00Z",
+      "updated_at": "2025-03-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 38,
+    "fields": {
+      "title": "Оптический спектрометр усиленный EQ0038",
+      "slug": "gen-equipment-38",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0038.",
+      "specs": "Модель: EQ0038\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-03-23T10:00:00Z",
+      "updated_at": "2025-03-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 39,
+    "fields": {
+      "title": "Вакуумная система исследовательский УСТ-039",
+      "slug": "gen-equipment-39",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-039.",
+      "specs": "Модель: УСТ-039\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-03-25T10:00:00Z",
+      "updated_at": "2025-03-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 40,
+    "fields": {
+      "title": "Вакуумный насос модульный EQ0040",
+      "slug": "gen-equipment-40",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0040.",
+      "specs": "Модель: EQ0040\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-03-27T10:00:00Z",
+      "updated_at": "2025-03-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 41,
+    "fields": {
+      "title": "Вакуумная камера компактный УСТ-041",
+      "slug": "gen-equipment-41",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-041.",
+      "specs": "Модель: УСТ-041\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 5,
+      "group": 9,
+      "doi": "10.1000/equipment.41",
+      "created_at": "2025-03-29T10:00:00Z",
+      "updated_at": "2025-03-29T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 42,
+    "fields": {
+      "title": "Плазменный генератор прецизионный EQ0042",
+      "slug": "gen-equipment-42",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0042.",
+      "specs": "Модель: EQ0042\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-03-31T10:00:00Z",
+      "updated_at": "2025-03-31T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 43,
+    "fields": {
+      "title": "Источник питания высокоскоростной УСТ-043",
+      "slug": "gen-equipment-43",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-043.",
+      "specs": "Модель: УСТ-043\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-04-02T10:00:00Z",
+      "updated_at": "2025-04-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 44,
+    "fields": {
+      "title": "Высоковольтный блок универсальный EQ0044",
+      "slug": "gen-equipment-44",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0044.",
+      "specs": "Модель: EQ0044\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-04-04T10:00:00Z",
+      "updated_at": "2025-04-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 45,
+    "fields": {
+      "title": "Импульсный генератор лабораторный УСТ-045",
+      "slug": "gen-equipment-45",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-045.",
+      "specs": "Модель: УСТ-045\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-04-06T10:00:00Z",
+      "updated_at": "2025-04-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 46,
+    "fields": {
+      "title": "Диагностический комплекс усиленный EQ0046",
+      "slug": "gen-equipment-46",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0046.",
+      "specs": "Модель: EQ0046\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-04-08T10:00:00Z",
+      "updated_at": "2025-04-08T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 47,
+    "fields": {
+      "title": "Цифровой осциллограф исследовательский УСТ-047",
+      "slug": "gen-equipment-47",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-047.",
+      "specs": "Модель: УСТ-047\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-04-10T10:00:00Z",
+      "updated_at": "2025-04-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 48,
+    "fields": {
+      "title": "Оптический спектрометр модульный EQ0048",
+      "slug": "gen-equipment-48",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0048.",
+      "specs": "Модель: EQ0048\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 6,
+      "group": 12,
+      "doi": "10.1000/equipment.48",
+      "created_at": "2025-04-12T10:00:00Z",
+      "updated_at": "2025-04-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 49,
+    "fields": {
+      "title": "Вакуумная система компактный УСТ-049",
+      "slug": "gen-equipment-49",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-049.",
+      "specs": "Модель: УСТ-049\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-04-14T10:00:00Z",
+      "updated_at": "2025-04-14T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 50,
+    "fields": {
+      "title": "Вакуумный насос прецизионный EQ0050",
+      "slug": "gen-equipment-50",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0050.",
+      "specs": "Модель: EQ0050\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-04-16T10:00:00Z",
+      "updated_at": "2025-04-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 51,
+    "fields": {
+      "title": "Вакуумная камера высокоскоростной УСТ-051",
+      "slug": "gen-equipment-51",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-051.",
+      "specs": "Модель: УСТ-051\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-04-18T10:00:00Z",
+      "updated_at": "2025-04-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 52,
+    "fields": {
+      "title": "Плазменный генератор универсальный EQ0052",
+      "slug": "gen-equipment-52",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0052.",
+      "specs": "Модель: EQ0052\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-04-20T10:00:00Z",
+      "updated_at": "2025-04-20T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 53,
+    "fields": {
+      "title": "Источник питания лабораторный УСТ-053",
+      "slug": "gen-equipment-53",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-053.",
+      "specs": "Модель: УСТ-053\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-04-22T10:00:00Z",
+      "updated_at": "2025-04-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 54,
+    "fields": {
+      "title": "Высоковольтный блок усиленный EQ0054",
+      "slug": "gen-equipment-54",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0054.",
+      "specs": "Модель: EQ0054\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-04-24T10:00:00Z",
+      "updated_at": "2025-04-24T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 55,
+    "fields": {
+      "title": "Импульсный генератор исследовательский УСТ-055",
+      "slug": "gen-equipment-55",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-055.",
+      "specs": "Модель: УСТ-055\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 1,
+      "group": 1,
+      "doi": "10.1000/equipment.55",
+      "created_at": "2025-04-26T10:00:00Z",
+      "updated_at": "2025-04-26T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 56,
+    "fields": {
+      "title": "Диагностический комплекс модульный EQ0056",
+      "slug": "gen-equipment-56",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0056.",
+      "specs": "Модель: EQ0056\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-04-28T10:00:00Z",
+      "updated_at": "2025-04-28T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 57,
+    "fields": {
+      "title": "Цифровой осциллограф компактный УСТ-057",
+      "slug": "gen-equipment-57",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-057.",
+      "specs": "Модель: УСТ-057\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-04-30T10:00:00Z",
+      "updated_at": "2025-04-30T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 58,
+    "fields": {
+      "title": "Оптический спектрометр прецизионный EQ0058",
+      "slug": "gen-equipment-58",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0058.",
+      "specs": "Модель: EQ0058\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-05-02T10:00:00Z",
+      "updated_at": "2025-05-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 59,
+    "fields": {
+      "title": "Вакуумная система высокоскоростной УСТ-059",
+      "slug": "gen-equipment-59",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-059.",
+      "specs": "Модель: УСТ-059\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-05-04T10:00:00Z",
+      "updated_at": "2025-05-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 60,
+    "fields": {
+      "title": "Вакуумный насос универсальный EQ0060",
+      "slug": "gen-equipment-60",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0060.",
+      "specs": "Модель: EQ0060\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-05-06T10:00:00Z",
+      "updated_at": "2025-05-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 61,
+    "fields": {
+      "title": "Вакуумная камера лабораторный УСТ-061",
+      "slug": "gen-equipment-61",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-061.",
+      "specs": "Модель: УСТ-061\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-05-08T10:00:00Z",
+      "updated_at": "2025-05-08T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 62,
+    "fields": {
+      "title": "Плазменный генератор усиленный EQ0062",
+      "slug": "gen-equipment-62",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0062.",
+      "specs": "Модель: EQ0062\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 2,
+      "group": 4,
+      "doi": "10.1000/equipment.62",
+      "created_at": "2025-05-10T10:00:00Z",
+      "updated_at": "2025-05-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 63,
+    "fields": {
+      "title": "Источник питания исследовательский УСТ-063",
+      "slug": "gen-equipment-63",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-063.",
+      "specs": "Модель: УСТ-063\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-05-12T10:00:00Z",
+      "updated_at": "2025-05-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 64,
+    "fields": {
+      "title": "Высоковольтный блок модульный EQ0064",
+      "slug": "gen-equipment-64",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0064.",
+      "specs": "Модель: EQ0064\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-05-14T10:00:00Z",
+      "updated_at": "2025-05-14T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 65,
+    "fields": {
+      "title": "Импульсный генератор компактный УСТ-065",
+      "slug": "gen-equipment-65",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-065.",
+      "specs": "Модель: УСТ-065\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-05-16T10:00:00Z",
+      "updated_at": "2025-05-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 66,
+    "fields": {
+      "title": "Диагностический комплекс прецизионный EQ0066",
+      "slug": "gen-equipment-66",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0066.",
+      "specs": "Модель: EQ0066\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-05-18T10:00:00Z",
+      "updated_at": "2025-05-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 67,
+    "fields": {
+      "title": "Цифровой осциллограф высокоскоростной УСТ-067",
+      "slug": "gen-equipment-67",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-067.",
+      "specs": "Модель: УСТ-067\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-05-20T10:00:00Z",
+      "updated_at": "2025-05-20T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 68,
+    "fields": {
+      "title": "Оптический спектрометр универсальный EQ0068",
+      "slug": "gen-equipment-68",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0068.",
+      "specs": "Модель: EQ0068\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-05-22T10:00:00Z",
+      "updated_at": "2025-05-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 69,
+    "fields": {
+      "title": "Вакуумная система лабораторный УСТ-069",
+      "slug": "gen-equipment-69",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-069.",
+      "specs": "Модель: УСТ-069\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 3,
+      "group": 5,
+      "doi": "10.1000/equipment.69",
+      "created_at": "2025-05-24T10:00:00Z",
+      "updated_at": "2025-05-24T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 70,
+    "fields": {
+      "title": "Вакуумный насос усиленный EQ0070",
+      "slug": "gen-equipment-70",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0070.",
+      "specs": "Модель: EQ0070\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-05-26T10:00:00Z",
+      "updated_at": "2025-05-26T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 71,
+    "fields": {
+      "title": "Вакуумная камера исследовательский УСТ-071",
+      "slug": "gen-equipment-71",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-071.",
+      "specs": "Модель: УСТ-071\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-05-28T10:00:00Z",
+      "updated_at": "2025-05-28T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 72,
+    "fields": {
+      "title": "Плазменный генератор модульный EQ0072",
+      "slug": "gen-equipment-72",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0072.",
+      "specs": "Модель: EQ0072\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-05-30T10:00:00Z",
+      "updated_at": "2025-05-30T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 73,
+    "fields": {
+      "title": "Источник питания компактный УСТ-073",
+      "slug": "gen-equipment-73",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-073.",
+      "specs": "Модель: УСТ-073\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-06-01T10:00:00Z",
+      "updated_at": "2025-06-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 74,
+    "fields": {
+      "title": "Высоковольтный блок прецизионный EQ0074",
+      "slug": "gen-equipment-74",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0074.",
+      "specs": "Модель: EQ0074\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-06-03T10:00:00Z",
+      "updated_at": "2025-06-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 75,
+    "fields": {
+      "title": "Импульсный генератор высокоскоростной УСТ-075",
+      "slug": "gen-equipment-75",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-075.",
+      "specs": "Модель: УСТ-075\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-06-05T10:00:00Z",
+      "updated_at": "2025-06-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 76,
+    "fields": {
+      "title": "Диагностический комплекс универсальный EQ0076",
+      "slug": "gen-equipment-76",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0076.",
+      "specs": "Модель: EQ0076\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 4,
+      "group": 8,
+      "doi": "10.1000/equipment.76",
+      "created_at": "2025-06-07T10:00:00Z",
+      "updated_at": "2025-06-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 77,
+    "fields": {
+      "title": "Цифровой осциллограф лабораторный УСТ-077",
+      "slug": "gen-equipment-77",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-077.",
+      "specs": "Модель: УСТ-077\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-06-09T10:00:00Z",
+      "updated_at": "2025-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 78,
+    "fields": {
+      "title": "Оптический спектрометр усиленный EQ0078",
+      "slug": "gen-equipment-78",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0078.",
+      "specs": "Модель: EQ0078\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-06-11T10:00:00Z",
+      "updated_at": "2025-06-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 79,
+    "fields": {
+      "title": "Вакуумная система исследовательский УСТ-079",
+      "slug": "gen-equipment-79",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-079.",
+      "specs": "Модель: УСТ-079\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-06-13T10:00:00Z",
+      "updated_at": "2025-06-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 80,
+    "fields": {
+      "title": "Вакуумный насос модульный EQ0080",
+      "slug": "gen-equipment-80",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0080.",
+      "specs": "Модель: EQ0080\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-06-15T10:00:00Z",
+      "updated_at": "2025-06-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 81,
+    "fields": {
+      "title": "Вакуумная камера компактный УСТ-081",
+      "slug": "gen-equipment-81",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-081.",
+      "specs": "Модель: УСТ-081\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-06-17T10:00:00Z",
+      "updated_at": "2025-06-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 82,
+    "fields": {
+      "title": "Плазменный генератор прецизионный EQ0082",
+      "slug": "gen-equipment-82",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0082.",
+      "specs": "Модель: EQ0082\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-06-19T10:00:00Z",
+      "updated_at": "2025-06-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 83,
+    "fields": {
+      "title": "Источник питания высокоскоростной УСТ-083",
+      "slug": "gen-equipment-83",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-083.",
+      "specs": "Модель: УСТ-083\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 5,
+      "group": 9,
+      "doi": "10.1000/equipment.83",
+      "created_at": "2025-06-21T10:00:00Z",
+      "updated_at": "2025-06-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 84,
+    "fields": {
+      "title": "Высоковольтный блок универсальный EQ0084",
+      "slug": "gen-equipment-84",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0084.",
+      "specs": "Модель: EQ0084\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-06-23T10:00:00Z",
+      "updated_at": "2025-06-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 85,
+    "fields": {
+      "title": "Импульсный генератор лабораторный УСТ-085",
+      "slug": "gen-equipment-85",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-085.",
+      "specs": "Модель: УСТ-085\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-06-25T10:00:00Z",
+      "updated_at": "2025-06-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 86,
+    "fields": {
+      "title": "Диагностический комплекс усиленный EQ0086",
+      "slug": "gen-equipment-86",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0086.",
+      "specs": "Модель: EQ0086\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-06-27T10:00:00Z",
+      "updated_at": "2025-06-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 87,
+    "fields": {
+      "title": "Цифровой осциллограф исследовательский УСТ-087",
+      "slug": "gen-equipment-87",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-087.",
+      "specs": "Модель: УСТ-087\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-06-29T10:00:00Z",
+      "updated_at": "2025-06-29T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 88,
+    "fields": {
+      "title": "Оптический спектрометр модульный EQ0088",
+      "slug": "gen-equipment-88",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0088.",
+      "specs": "Модель: EQ0088\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-07-01T10:00:00Z",
+      "updated_at": "2025-07-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 89,
+    "fields": {
+      "title": "Вакуумная система компактный УСТ-089",
+      "slug": "gen-equipment-89",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-089.",
+      "specs": "Модель: УСТ-089\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-07-03T10:00:00Z",
+      "updated_at": "2025-07-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 90,
+    "fields": {
+      "title": "Вакуумный насос прецизионный EQ0090",
+      "slug": "gen-equipment-90",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0090.",
+      "specs": "Модель: EQ0090\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 6,
+      "group": 12,
+      "doi": "10.1000/equipment.90",
+      "created_at": "2025-07-05T10:00:00Z",
+      "updated_at": "2025-07-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 91,
+    "fields": {
+      "title": "Вакуумная камера высокоскоростной УСТ-091",
+      "slug": "gen-equipment-91",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-091.",
+      "specs": "Модель: УСТ-091\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-07-07T10:00:00Z",
+      "updated_at": "2025-07-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 92,
+    "fields": {
+      "title": "Плазменный генератор универсальный EQ0092",
+      "slug": "gen-equipment-92",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0092.",
+      "specs": "Модель: EQ0092\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-07-09T10:00:00Z",
+      "updated_at": "2025-07-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 93,
+    "fields": {
+      "title": "Источник питания лабораторный УСТ-093",
+      "slug": "gen-equipment-93",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-093.",
+      "specs": "Модель: УСТ-093\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-07-11T10:00:00Z",
+      "updated_at": "2025-07-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 94,
+    "fields": {
+      "title": "Высоковольтный блок усиленный EQ0094",
+      "slug": "gen-equipment-94",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0094.",
+      "specs": "Модель: EQ0094\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-07-13T10:00:00Z",
+      "updated_at": "2025-07-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 95,
+    "fields": {
+      "title": "Импульсный генератор исследовательский УСТ-095",
+      "slug": "gen-equipment-95",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-095.",
+      "specs": "Модель: УСТ-095\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-07-15T10:00:00Z",
+      "updated_at": "2025-07-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 96,
+    "fields": {
+      "title": "Диагностический комплекс модульный EQ0096",
+      "slug": "gen-equipment-96",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0096.",
+      "specs": "Модель: EQ0096\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-07-17T10:00:00Z",
+      "updated_at": "2025-07-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 97,
+    "fields": {
+      "title": "Цифровой осциллограф компактный УСТ-097",
+      "slug": "gen-equipment-97",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-097.",
+      "specs": "Модель: УСТ-097\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 1,
+      "group": 1,
+      "doi": "10.1000/equipment.97",
+      "created_at": "2025-07-19T10:00:00Z",
+      "updated_at": "2025-07-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 98,
+    "fields": {
+      "title": "Оптический спектрометр прецизионный EQ0098",
+      "slug": "gen-equipment-98",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0098.",
+      "specs": "Модель: EQ0098\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-07-21T10:00:00Z",
+      "updated_at": "2025-07-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 99,
+    "fields": {
+      "title": "Вакуумная система высокоскоростной УСТ-099",
+      "slug": "gen-equipment-99",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-099.",
+      "specs": "Модель: УСТ-099\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-07-23T10:00:00Z",
+      "updated_at": "2025-07-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 100,
+    "fields": {
+      "title": "Вакуумный насос универсальный EQ0100",
+      "slug": "gen-equipment-100",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0100.",
+      "specs": "Модель: EQ0100\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-07-25T10:00:00Z",
+      "updated_at": "2025-07-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 101,
+    "fields": {
+      "title": "Вакуумная камера лабораторный УСТ-101",
+      "slug": "gen-equipment-101",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-101.",
+      "specs": "Модель: УСТ-101\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-07-27T10:00:00Z",
+      "updated_at": "2025-07-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 102,
+    "fields": {
+      "title": "Плазменный генератор усиленный EQ0102",
+      "slug": "gen-equipment-102",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0102.",
+      "specs": "Модель: EQ0102\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-07-29T10:00:00Z",
+      "updated_at": "2025-07-29T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 103,
+    "fields": {
+      "title": "Источник питания исследовательский УСТ-103",
+      "slug": "gen-equipment-103",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-103.",
+      "specs": "Модель: УСТ-103\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-07-31T10:00:00Z",
+      "updated_at": "2025-07-31T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 104,
+    "fields": {
+      "title": "Высоковольтный блок модульный EQ0104",
+      "slug": "gen-equipment-104",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0104.",
+      "specs": "Модель: EQ0104\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 2,
+      "group": 4,
+      "doi": "10.1000/equipment.104",
+      "created_at": "2025-08-02T10:00:00Z",
+      "updated_at": "2025-08-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 105,
+    "fields": {
+      "title": "Импульсный генератор компактный УСТ-105",
+      "slug": "gen-equipment-105",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-105.",
+      "specs": "Модель: УСТ-105\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-08-04T10:00:00Z",
+      "updated_at": "2025-08-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 106,
+    "fields": {
+      "title": "Диагностический комплекс прецизионный EQ0106",
+      "slug": "gen-equipment-106",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0106.",
+      "specs": "Модель: EQ0106\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-08-06T10:00:00Z",
+      "updated_at": "2025-08-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 107,
+    "fields": {
+      "title": "Цифровой осциллограф высокоскоростной УСТ-107",
+      "slug": "gen-equipment-107",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-107.",
+      "specs": "Модель: УСТ-107\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-08-08T10:00:00Z",
+      "updated_at": "2025-08-08T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 108,
+    "fields": {
+      "title": "Оптический спектрометр универсальный EQ0108",
+      "slug": "gen-equipment-108",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0108.",
+      "specs": "Модель: EQ0108\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-08-10T10:00:00Z",
+      "updated_at": "2025-08-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 109,
+    "fields": {
+      "title": "Вакуумная система лабораторный УСТ-109",
+      "slug": "gen-equipment-109",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-109.",
+      "specs": "Модель: УСТ-109\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-08-12T10:00:00Z",
+      "updated_at": "2025-08-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 110,
+    "fields": {
+      "title": "Вакуумный насос усиленный EQ0110",
+      "slug": "gen-equipment-110",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0110.",
+      "specs": "Модель: EQ0110\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-08-14T10:00:00Z",
+      "updated_at": "2025-08-14T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 111,
+    "fields": {
+      "title": "Вакуумная камера исследовательский УСТ-111",
+      "slug": "gen-equipment-111",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-111.",
+      "specs": "Модель: УСТ-111\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 3,
+      "group": 5,
+      "doi": "10.1000/equipment.111",
+      "created_at": "2025-08-16T10:00:00Z",
+      "updated_at": "2025-08-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 112,
+    "fields": {
+      "title": "Плазменный генератор модульный EQ0112",
+      "slug": "gen-equipment-112",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0112.",
+      "specs": "Модель: EQ0112\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-08-18T10:00:00Z",
+      "updated_at": "2025-08-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 113,
+    "fields": {
+      "title": "Источник питания компактный УСТ-113",
+      "slug": "gen-equipment-113",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-113.",
+      "specs": "Модель: УСТ-113\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-08-20T10:00:00Z",
+      "updated_at": "2025-08-20T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 114,
+    "fields": {
+      "title": "Высоковольтный блок прецизионный EQ0114",
+      "slug": "gen-equipment-114",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0114.",
+      "specs": "Модель: EQ0114\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-08-22T10:00:00Z",
+      "updated_at": "2025-08-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 115,
+    "fields": {
+      "title": "Импульсный генератор высокоскоростной УСТ-115",
+      "slug": "gen-equipment-115",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-115.",
+      "specs": "Модель: УСТ-115\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-08-24T10:00:00Z",
+      "updated_at": "2025-08-24T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 116,
+    "fields": {
+      "title": "Диагностический комплекс универсальный EQ0116",
+      "slug": "gen-equipment-116",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0116.",
+      "specs": "Модель: EQ0116\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-08-26T10:00:00Z",
+      "updated_at": "2025-08-26T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 117,
+    "fields": {
+      "title": "Цифровой осциллограф лабораторный УСТ-117",
+      "slug": "gen-equipment-117",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-117.",
+      "specs": "Модель: УСТ-117\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-08-28T10:00:00Z",
+      "updated_at": "2025-08-28T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 118,
+    "fields": {
+      "title": "Оптический спектрометр усиленный EQ0118",
+      "slug": "gen-equipment-118",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0118.",
+      "specs": "Модель: EQ0118\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 4,
+      "group": 8,
+      "doi": "10.1000/equipment.118",
+      "created_at": "2025-08-30T10:00:00Z",
+      "updated_at": "2025-08-30T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 119,
+    "fields": {
+      "title": "Вакуумная система исследовательский УСТ-119",
+      "slug": "gen-equipment-119",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-119.",
+      "specs": "Модель: УСТ-119\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-09-01T10:00:00Z",
+      "updated_at": "2025-09-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 120,
+    "fields": {
+      "title": "Вакуумный насос модульный EQ0120",
+      "slug": "gen-equipment-120",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0120.",
+      "specs": "Модель: EQ0120\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-09-03T10:00:00Z",
+      "updated_at": "2025-09-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 121,
+    "fields": {
+      "title": "Вакуумная камера компактный УСТ-121",
+      "slug": "gen-equipment-121",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-121.",
+      "specs": "Модель: УСТ-121\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-09-05T10:00:00Z",
+      "updated_at": "2025-09-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 122,
+    "fields": {
+      "title": "Плазменный генератор прецизионный EQ0122",
+      "slug": "gen-equipment-122",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0122.",
+      "specs": "Модель: EQ0122\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-09-07T10:00:00Z",
+      "updated_at": "2025-09-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 123,
+    "fields": {
+      "title": "Источник питания высокоскоростной УСТ-123",
+      "slug": "gen-equipment-123",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-123.",
+      "specs": "Модель: УСТ-123\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-09-09T10:00:00Z",
+      "updated_at": "2025-09-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 124,
+    "fields": {
+      "title": "Высоковольтный блок универсальный EQ0124",
+      "slug": "gen-equipment-124",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0124.",
+      "specs": "Модель: EQ0124\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-09-11T10:00:00Z",
+      "updated_at": "2025-09-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 125,
+    "fields": {
+      "title": "Импульсный генератор лабораторный УСТ-125",
+      "slug": "gen-equipment-125",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-125.",
+      "specs": "Модель: УСТ-125\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 5,
+      "group": 9,
+      "doi": "10.1000/equipment.125",
+      "created_at": "2025-09-13T10:00:00Z",
+      "updated_at": "2025-09-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 126,
+    "fields": {
+      "title": "Диагностический комплекс усиленный EQ0126",
+      "slug": "gen-equipment-126",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0126.",
+      "specs": "Модель: EQ0126\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-09-15T10:00:00Z",
+      "updated_at": "2025-09-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 127,
+    "fields": {
+      "title": "Цифровой осциллограф исследовательский УСТ-127",
+      "slug": "gen-equipment-127",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-127.",
+      "specs": "Модель: УСТ-127\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-09-17T10:00:00Z",
+      "updated_at": "2025-09-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 128,
+    "fields": {
+      "title": "Оптический спектрометр модульный EQ0128",
+      "slug": "gen-equipment-128",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0128.",
+      "specs": "Модель: EQ0128\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-09-19T10:00:00Z",
+      "updated_at": "2025-09-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 129,
+    "fields": {
+      "title": "Вакуумная система компактный УСТ-129",
+      "slug": "gen-equipment-129",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-129.",
+      "specs": "Модель: УСТ-129\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-09-21T10:00:00Z",
+      "updated_at": "2025-09-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 130,
+    "fields": {
+      "title": "Вакуумный насос прецизионный EQ0130",
+      "slug": "gen-equipment-130",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0130.",
+      "specs": "Модель: EQ0130\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-09-23T10:00:00Z",
+      "updated_at": "2025-09-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 131,
+    "fields": {
+      "title": "Вакуумная камера высокоскоростной УСТ-131",
+      "slug": "gen-equipment-131",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-131.",
+      "specs": "Модель: УСТ-131\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-09-25T10:00:00Z",
+      "updated_at": "2025-09-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 132,
+    "fields": {
+      "title": "Плазменный генератор универсальный EQ0132",
+      "slug": "gen-equipment-132",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0132.",
+      "specs": "Модель: EQ0132\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 6,
+      "group": 12,
+      "doi": "10.1000/equipment.132",
+      "created_at": "2025-09-27T10:00:00Z",
+      "updated_at": "2025-09-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 133,
+    "fields": {
+      "title": "Источник питания лабораторный УСТ-133",
+      "slug": "gen-equipment-133",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-133.",
+      "specs": "Модель: УСТ-133\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-09-29T10:00:00Z",
+      "updated_at": "2025-09-29T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 134,
+    "fields": {
+      "title": "Высоковольтный блок усиленный EQ0134",
+      "slug": "gen-equipment-134",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0134.",
+      "specs": "Модель: EQ0134\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-10-01T10:00:00Z",
+      "updated_at": "2025-10-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 135,
+    "fields": {
+      "title": "Импульсный генератор исследовательский УСТ-135",
+      "slug": "gen-equipment-135",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-135.",
+      "specs": "Модель: УСТ-135\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-10-03T10:00:00Z",
+      "updated_at": "2025-10-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 136,
+    "fields": {
+      "title": "Диагностический комплекс модульный EQ0136",
+      "slug": "gen-equipment-136",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0136.",
+      "specs": "Модель: EQ0136\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-10-05T10:00:00Z",
+      "updated_at": "2025-10-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 137,
+    "fields": {
+      "title": "Цифровой осциллограф компактный УСТ-137",
+      "slug": "gen-equipment-137",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-137.",
+      "specs": "Модель: УСТ-137\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-10-07T10:00:00Z",
+      "updated_at": "2025-10-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 138,
+    "fields": {
+      "title": "Оптический спектрометр прецизионный EQ0138",
+      "slug": "gen-equipment-138",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0138.",
+      "specs": "Модель: EQ0138\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-10-09T10:00:00Z",
+      "updated_at": "2025-10-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 139,
+    "fields": {
+      "title": "Вакуумная система высокоскоростной УСТ-139",
+      "slug": "gen-equipment-139",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-139.",
+      "specs": "Модель: УСТ-139\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 1,
+      "group": 1,
+      "doi": "10.1000/equipment.139",
+      "created_at": "2025-10-11T10:00:00Z",
+      "updated_at": "2025-10-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 140,
+    "fields": {
+      "title": "Вакуумный насос универсальный EQ0140",
+      "slug": "gen-equipment-140",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0140.",
+      "specs": "Модель: EQ0140\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 2,
+      "group": 4,
+      "doi": "",
+      "created_at": "2025-10-13T10:00:00Z",
+      "updated_at": "2025-10-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 141,
+    "fields": {
+      "title": "Вакуумная камера лабораторный УСТ-141",
+      "slug": "gen-equipment-141",
+      "description": "Вакуумная камера для научных исследований и экспериментальных работ. Модель УСТ-141.",
+      "specs": "Модель: УСТ-141\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 9,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-10-15T10:00:00Z",
+      "updated_at": "2025-10-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 142,
+    "fields": {
+      "title": "Плазменный генератор усиленный EQ0142",
+      "slug": "gen-equipment-142",
+      "description": "Плазменный генератор для научных исследований и экспериментальных работ. Модель EQ0142.",
+      "specs": "Модель: EQ0142\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 10,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-10-17T10:00:00Z",
+      "updated_at": "2025-10-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 143,
+    "fields": {
+      "title": "Источник питания исследовательский УСТ-143",
+      "slug": "gen-equipment-143",
+      "description": "Источник питания для научных исследований и экспериментальных работ. Модель УСТ-143.",
+      "specs": "Модель: УСТ-143\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 1,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-10-19T10:00:00Z",
+      "updated_at": "2025-10-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 144,
+    "fields": {
+      "title": "Высоковольтный блок модульный EQ0144",
+      "slug": "gen-equipment-144",
+      "description": "Высоковольтный блок для научных исследований и экспериментальных работ. Модель EQ0144.",
+      "specs": "Модель: EQ0144\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 2,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-10-21T10:00:00Z",
+      "updated_at": "2025-10-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 145,
+    "fields": {
+      "title": "Импульсный генератор компактный УСТ-145",
+      "slug": "gen-equipment-145",
+      "description": "Импульсный генератор для научных исследований и экспериментальных работ. Модель УСТ-145.",
+      "specs": "Модель: УСТ-145\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 3,
+      "direction": 1,
+      "group": 1,
+      "doi": "",
+      "created_at": "2025-10-23T10:00:00Z",
+      "updated_at": "2025-10-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 146,
+    "fields": {
+      "title": "Диагностический комплекс прецизионный EQ0146",
+      "slug": "gen-equipment-146",
+      "description": "Диагностический комплекс для научных исследований и экспериментальных работ. Модель EQ0146.",
+      "specs": "Модель: EQ0146\nПитание: 220 В\nТочность: ±4%",
+      "image": "",
+      "category": 4,
+      "direction": 2,
+      "group": 4,
+      "doi": "10.1000/equipment.146",
+      "created_at": "2025-10-25T10:00:00Z",
+      "updated_at": "2025-10-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 147,
+    "fields": {
+      "title": "Цифровой осциллограф высокоскоростной УСТ-147",
+      "slug": "gen-equipment-147",
+      "description": "Цифровой осциллограф для научных исследований и экспериментальных работ. Модель УСТ-147.",
+      "specs": "Модель: УСТ-147\nПитание: 220 В\nТочность: ±5%",
+      "image": "",
+      "category": 5,
+      "direction": 3,
+      "group": 5,
+      "doi": "",
+      "created_at": "2025-10-27T10:00:00Z",
+      "updated_at": "2025-10-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 148,
+    "fields": {
+      "title": "Оптический спектрометр универсальный EQ0148",
+      "slug": "gen-equipment-148",
+      "description": "Оптический спектрометр для научных исследований и экспериментальных работ. Модель EQ0148.",
+      "specs": "Модель: EQ0148\nПитание: 220 В\nТочность: ±1%",
+      "image": "",
+      "category": 6,
+      "direction": 4,
+      "group": 8,
+      "doi": "",
+      "created_at": "2025-10-29T10:00:00Z",
+      "updated_at": "2025-10-29T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 149,
+    "fields": {
+      "title": "Вакуумная система лабораторный УСТ-149",
+      "slug": "gen-equipment-149",
+      "description": "Вакуумная система для научных исследований и экспериментальных работ. Модель УСТ-149.",
+      "specs": "Модель: УСТ-149\nПитание: 220 В\nТочность: ±2%",
+      "image": "",
+      "category": 7,
+      "direction": 5,
+      "group": 9,
+      "doi": "",
+      "created_at": "2025-10-31T10:00:00Z",
+      "updated_at": "2025-10-31T10:00:00Z"
+    }
+  },
+  {
+    "model": "equipment.equipment",
+    "pk": 150,
+    "fields": {
+      "title": "Вакуумный насос усиленный EQ0150",
+      "slug": "gen-equipment-150",
+      "description": "Вакуумный насос для научных исследований и экспериментальных работ. Модель EQ0150.",
+      "specs": "Модель: EQ0150\nПитание: 220 В\nТочность: ±3%",
+      "image": "",
+      "category": 8,
+      "direction": 6,
+      "group": 12,
+      "doi": "",
+      "created_at": "2025-11-02T10:00:00Z",
+      "updated_at": "2025-11-02T10:00:00Z"
+    }
   }
 ]

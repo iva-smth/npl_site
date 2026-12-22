@@ -193,5 +193,230 @@
       "description": "Каталитическое осаждение из газовой фазы в плазме.",
       "order": 1
     }
+  },
+  {
+    "model": "research.researchdirection",
+    "pk": 4,
+    "fields": {
+      "title": "Лазерные и аддитивные технологии",
+      "slug": "laser-additive-technologies",
+      "description": "Лазерная обработка материалов, аддитивные технологии и синтез функциональных покрытий.",
+      "image": "",
+      "order": 4,
+      "created_at": "2026-06-09T10:00:00Z",
+      "updated_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchdirection",
+    "pk": 5,
+    "fields": {
+      "title": "Цифровые двойники и моделирование",
+      "slug": "digital-twins-modeling",
+      "description": "Численное моделирование физических процессов и цифровые двойники экспериментальных установок.",
+      "image": "",
+      "order": 5,
+      "created_at": "2026-06-09T10:00:00Z",
+      "updated_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchdirection",
+    "pk": 6,
+    "fields": {
+      "title": "Медицинские и биологические применения",
+      "slug": "medical-biological-applications",
+      "description": "Плазменные и радиационные технологии для медицины, биологии и стерилизации.",
+      "image": "",
+      "order": 6,
+      "created_at": "2026-06-09T10:00:00Z",
+      "updated_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchgroup",
+    "pk": 7,
+    "fields": {
+      "direction": 4,
+      "title": "Лазерная обработка материалов",
+      "slug": "laser-material-processing",
+      "description": "Исследование лазерного воздействия на металлы, керамику и композиты.",
+      "created_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchgroup",
+    "pk": 8,
+    "fields": {
+      "direction": 4,
+      "title": "Аддитивные технологии",
+      "slug": "additive-technologies",
+      "description": "Разработка технологий послойного синтеза изделий и функциональных структур.",
+      "created_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchgroup",
+    "pk": 9,
+    "fields": {
+      "direction": 5,
+      "title": "Численное моделирование процессов",
+      "slug": "numerical-process-modeling",
+      "description": "Математическое моделирование импульсных, разрядных и плазменных процессов.",
+      "created_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchgroup",
+    "pk": 10,
+    "fields": {
+      "direction": 5,
+      "title": "Системы управления экспериментом",
+      "slug": "experiment-control-systems",
+      "description": "Автоматизация экспериментальных стендов и сбор данных в реальном времени.",
+      "created_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchgroup",
+    "pk": 11,
+    "fields": {
+      "direction": 6,
+      "title": "Плазменная медицина",
+      "slug": "plasma-medicine",
+      "description": "Применение низкотемпературной плазмы в терапии и обработке биоматериалов.",
+      "created_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchgroup",
+    "pk": 12,
+    "fields": {
+      "direction": 6,
+      "title": "Радиационная стерилизация",
+      "slug": "radiation-sterilization",
+      "description": "Исследование радиационной и пучковой стерилизации медицинских изделий.",
+      "created_at": "2026-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 10,
+    "fields": {
+      "group": 7,
+      "title": "Лазерная сварка разнородных материалов",
+      "description": "Научное направление: лазерная сварка разнородных материалов.",
+      "order": 1
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 11,
+    "fields": {
+      "group": 7,
+      "title": "Поверхностное упрочнение лазерным излучением",
+      "description": "Научное направление: поверхностное упрочнение лазерным излучением.",
+      "order": 2
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 12,
+    "fields": {
+      "group": 8,
+      "title": "Синтез композиционных изделий",
+      "description": "Научное направление: синтез композиционных изделий.",
+      "order": 1
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 13,
+    "fields": {
+      "group": 8,
+      "title": "Мониторинг качества аддитивного процесса",
+      "description": "Научное направление: мониторинг качества аддитивного процесса.",
+      "order": 2
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 14,
+    "fields": {
+      "group": 9,
+      "title": "Моделирование импульсных разрядов",
+      "description": "Научное направление: моделирование импульсных разрядов.",
+      "order": 1
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 15,
+    "fields": {
+      "group": 9,
+      "title": "Многомасштабные численные схемы",
+      "description": "Научное направление: многомасштабные численные схемы.",
+      "order": 2
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 16,
+    "fields": {
+      "group": 10,
+      "title": "Автоматизация диагностических стендов",
+      "description": "Научное направление: автоматизация диагностических стендов.",
+      "order": 1
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 17,
+    "fields": {
+      "group": 10,
+      "title": "Цифровые двойники энергетических установок",
+      "description": "Научное направление: цифровые двойники энергетических установок.",
+      "order": 2
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 18,
+    "fields": {
+      "group": 11,
+      "title": "Плазменная обработка ран",
+      "description": "Научное направление: плазменная обработка ран.",
+      "order": 1
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 19,
+    "fields": {
+      "group": 11,
+      "title": "Воздействие плазмы на клеточные культуры",
+      "description": "Научное направление: воздействие плазмы на клеточные культуры.",
+      "order": 2
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 20,
+    "fields": {
+      "group": 12,
+      "title": "Пучковая стерилизация материалов",
+      "description": "Научное направление: пучковая стерилизация материалов.",
+      "order": 1
+    }
+  },
+  {
+    "model": "research.researchtopic",
+    "pk": 21,
+    "fields": {
+      "group": 12,
+      "title": "Радиационная стойкость полимеров",
+      "description": "Научное направление: радиационная стойкость полимеров.",
+      "order": 2
+    }
   }
 ]

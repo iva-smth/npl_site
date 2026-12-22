@@ -146,5 +146,1377 @@
       "created_at": "2025-01-06T10:00:00Z",
       "updated_at": "2025-01-06T10:00:00Z"
     }
+  },
+  {
+    "model": "team.position",
+    "pk": 6,
+    "fields": {
+      "title": "Младший научный сотрудник",
+      "order": 6
+    }
+  },
+  {
+    "model": "team.position",
+    "pk": 7,
+    "fields": {
+      "title": "Ведущий инженер",
+      "order": 7
+    }
+  },
+  {
+    "model": "team.position",
+    "pk": 8,
+    "fields": {
+      "title": "Инженер-программист",
+      "order": 8
+    }
+  },
+  {
+    "model": "team.position",
+    "pk": 9,
+    "fields": {
+      "title": "Лаборант-исследователь",
+      "order": 9
+    }
+  },
+  {
+    "model": "team.position",
+    "pk": 10,
+    "fields": {
+      "title": "Заведующий сектором",
+      "order": 10
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 7,
+    "fields": {
+      "full_name": "Смирнов Александр Алексеевич",
+      "position": 1,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee7@tpu.ru",
+      "phone": "+7 (3822) 56-30-07",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-01-01T10:00:00Z",
+      "updated_at": "2025-01-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 8,
+    "fields": {
+      "full_name": "Иванов Александр Артёмович",
+      "position": 2,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee8@tpu.ru",
+      "phone": "+7 (3822) 56-30-08",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-01-04T10:00:00Z",
+      "updated_at": "2025-01-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 9,
+    "fields": {
+      "full_name": "Кузнецов Александр Валентинович",
+      "position": 3,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee9@tpu.ru",
+      "phone": "+7 (3822) 56-30-09",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 3,
+      "created_at": "2025-01-07T10:00:00Z",
+      "updated_at": "2025-01-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 10,
+    "fields": {
+      "full_name": "Попов Александр Викторович",
+      "position": 4,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee10@tpu.ru",
+      "phone": "+7 (3822) 56-31-10",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 4,
+      "created_at": "2025-01-10T10:00:00Z",
+      "updated_at": "2025-01-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 11,
+    "fields": {
+      "full_name": "Васильев Александр Вячеславович",
+      "position": 5,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee11@tpu.ru",
+      "phone": "+7 (3822) 56-31-11",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 5,
+      "created_at": "2025-01-13T10:00:00Z",
+      "updated_at": "2025-01-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 12,
+    "fields": {
+      "full_name": "Петров Александр Григорьевич",
+      "position": 6,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee12@tpu.ru",
+      "phone": "+7 (3822) 56-31-12",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 6,
+      "created_at": "2025-01-16T10:00:00Z",
+      "updated_at": "2025-01-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 13,
+    "fields": {
+      "full_name": "Соколов Александр Дмитриевич",
+      "position": 7,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee13@tpu.ru",
+      "phone": "+7 (3822) 56-31-13",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 7,
+      "created_at": "2025-01-19T10:00:00Z",
+      "updated_at": "2025-01-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 14,
+    "fields": {
+      "full_name": "Михайлов Александр Андреевич",
+      "position": 8,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee14@tpu.ru",
+      "phone": "+7 (3822) 56-31-14",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 8,
+      "created_at": "2025-01-22T10:00:00Z",
+      "updated_at": "2025-01-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 15,
+    "fields": {
+      "full_name": "Новиков Александр Борисович",
+      "position": 9,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee15@tpu.ru",
+      "phone": "+7 (3822) 56-31-15",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 9,
+      "created_at": "2025-01-25T10:00:00Z",
+      "updated_at": "2025-01-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 16,
+    "fields": {
+      "full_name": "Фёдоров Александр Валерьевич",
+      "position": 10,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee16@tpu.ru",
+      "phone": "+7 (3822) 56-31-16",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 10,
+      "created_at": "2025-01-28T10:00:00Z",
+      "updated_at": "2025-01-28T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 17,
+    "fields": {
+      "full_name": "Морозов Александр Витальевич",
+      "position": 1,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee17@tpu.ru",
+      "phone": "+7 (3822) 56-31-17",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 11,
+      "created_at": "2025-01-31T10:00:00Z",
+      "updated_at": "2025-01-31T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 18,
+    "fields": {
+      "full_name": "Волков Александр Геннадьевич",
+      "position": 2,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee18@tpu.ru",
+      "phone": "+7 (3822) 56-31-18",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 12,
+      "created_at": "2025-02-03T10:00:00Z",
+      "updated_at": "2025-02-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 19,
+    "fields": {
+      "full_name": "Алексеев Александр Даниилович",
+      "position": 3,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee19@tpu.ru",
+      "phone": "+7 (3822) 56-31-19",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-02-06T10:00:00Z",
+      "updated_at": "2025-02-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 20,
+    "fields": {
+      "full_name": "Лебедев Александр Александрович",
+      "position": 4,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee20@tpu.ru",
+      "phone": "+7 (3822) 56-32-20",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-02-09T10:00:00Z",
+      "updated_at": "2025-02-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 21,
+    "fields": {
+      "full_name": "Семёнов Александр Антонович",
+      "position": 5,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee21@tpu.ru",
+      "phone": "+7 (3822) 56-32-21",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 3,
+      "created_at": "2025-02-12T10:00:00Z",
+      "updated_at": "2025-02-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 22,
+    "fields": {
+      "full_name": "Егоров Александр Вадимович",
+      "position": 6,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee22@tpu.ru",
+      "phone": "+7 (3822) 56-32-22",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 4,
+      "created_at": "2025-02-15T10:00:00Z",
+      "updated_at": "2025-02-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 23,
+    "fields": {
+      "full_name": "Павлов Александр Васильевич",
+      "position": 7,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee23@tpu.ru",
+      "phone": "+7 (3822) 56-32-23",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 5,
+      "created_at": "2025-02-18T10:00:00Z",
+      "updated_at": "2025-02-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 24,
+    "fields": {
+      "full_name": "Козлов Александр Владимирович",
+      "position": 8,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee24@tpu.ru",
+      "phone": "+7 (3822) 56-32-24",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 6,
+      "created_at": "2025-02-21T10:00:00Z",
+      "updated_at": "2025-02-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 25,
+    "fields": {
+      "full_name": "Степанов Александр Георгиевич",
+      "position": 9,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee25@tpu.ru",
+      "phone": "+7 (3822) 56-32-25",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 7,
+      "created_at": "2025-02-24T10:00:00Z",
+      "updated_at": "2025-02-24T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 26,
+    "fields": {
+      "full_name": "Николаев Александр Денисович",
+      "position": 10,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee26@tpu.ru",
+      "phone": "+7 (3822) 56-32-26",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 8,
+      "created_at": "2025-02-27T10:00:00Z",
+      "updated_at": "2025-02-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 27,
+    "fields": {
+      "full_name": "Смирнов Алексей Алексеевич",
+      "position": 1,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee27@tpu.ru",
+      "phone": "+7 (3822) 56-32-27",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 9,
+      "created_at": "2025-03-02T10:00:00Z",
+      "updated_at": "2025-03-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 28,
+    "fields": {
+      "full_name": "Иванов Алексей Артёмович",
+      "position": 2,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee28@tpu.ru",
+      "phone": "+7 (3822) 56-32-28",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 10,
+      "created_at": "2025-03-05T10:00:00Z",
+      "updated_at": "2025-03-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 29,
+    "fields": {
+      "full_name": "Кузнецов Алексей Валентинович",
+      "position": 3,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee29@tpu.ru",
+      "phone": "+7 (3822) 56-32-29",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 11,
+      "created_at": "2025-03-08T10:00:00Z",
+      "updated_at": "2025-03-08T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 30,
+    "fields": {
+      "full_name": "Попов Алексей Викторович",
+      "position": 4,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee30@tpu.ru",
+      "phone": "+7 (3822) 56-33-30",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 12,
+      "created_at": "2025-03-11T10:00:00Z",
+      "updated_at": "2025-03-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 31,
+    "fields": {
+      "full_name": "Васильев Алексей Вячеславович",
+      "position": 5,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee31@tpu.ru",
+      "phone": "+7 (3822) 56-33-31",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-03-14T10:00:00Z",
+      "updated_at": "2025-03-14T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 32,
+    "fields": {
+      "full_name": "Петров Алексей Григорьевич",
+      "position": 6,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee32@tpu.ru",
+      "phone": "+7 (3822) 56-33-32",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-03-17T10:00:00Z",
+      "updated_at": "2025-03-17T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 33,
+    "fields": {
+      "full_name": "Соколов Алексей Дмитриевич",
+      "position": 7,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee33@tpu.ru",
+      "phone": "+7 (3822) 56-33-33",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 3,
+      "created_at": "2025-03-20T10:00:00Z",
+      "updated_at": "2025-03-20T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 34,
+    "fields": {
+      "full_name": "Михайлов Алексей Андреевич",
+      "position": 8,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee34@tpu.ru",
+      "phone": "+7 (3822) 56-33-34",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 4,
+      "created_at": "2025-03-23T10:00:00Z",
+      "updated_at": "2025-03-23T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 35,
+    "fields": {
+      "full_name": "Новиков Алексей Борисович",
+      "position": 9,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee35@tpu.ru",
+      "phone": "+7 (3822) 56-33-35",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 5,
+      "created_at": "2025-03-26T10:00:00Z",
+      "updated_at": "2025-03-26T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 36,
+    "fields": {
+      "full_name": "Фёдоров Алексей Валерьевич",
+      "position": 10,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee36@tpu.ru",
+      "phone": "+7 (3822) 56-33-36",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 6,
+      "created_at": "2025-03-29T10:00:00Z",
+      "updated_at": "2025-03-29T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 37,
+    "fields": {
+      "full_name": "Морозов Алексей Витальевич",
+      "position": 1,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee37@tpu.ru",
+      "phone": "+7 (3822) 56-33-37",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 7,
+      "created_at": "2025-04-01T10:00:00Z",
+      "updated_at": "2025-04-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 38,
+    "fields": {
+      "full_name": "Волков Алексей Геннадьевич",
+      "position": 2,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee38@tpu.ru",
+      "phone": "+7 (3822) 56-33-38",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 8,
+      "created_at": "2025-04-04T10:00:00Z",
+      "updated_at": "2025-04-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 39,
+    "fields": {
+      "full_name": "Алексеев Алексей Даниилович",
+      "position": 3,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee39@tpu.ru",
+      "phone": "+7 (3822) 56-33-39",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 9,
+      "created_at": "2025-04-07T10:00:00Z",
+      "updated_at": "2025-04-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 40,
+    "fields": {
+      "full_name": "Лебедев Алексей Александрович",
+      "position": 4,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee40@tpu.ru",
+      "phone": "+7 (3822) 56-34-40",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 10,
+      "created_at": "2025-04-10T10:00:00Z",
+      "updated_at": "2025-04-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 41,
+    "fields": {
+      "full_name": "Семёнов Алексей Антонович",
+      "position": 5,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee41@tpu.ru",
+      "phone": "+7 (3822) 56-34-41",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 11,
+      "created_at": "2025-04-13T10:00:00Z",
+      "updated_at": "2025-04-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 42,
+    "fields": {
+      "full_name": "Егоров Алексей Вадимович",
+      "position": 6,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee42@tpu.ru",
+      "phone": "+7 (3822) 56-34-42",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 12,
+      "created_at": "2025-04-16T10:00:00Z",
+      "updated_at": "2025-04-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 43,
+    "fields": {
+      "full_name": "Павлов Алексей Васильевич",
+      "position": 7,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee43@tpu.ru",
+      "phone": "+7 (3822) 56-34-43",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-04-19T10:00:00Z",
+      "updated_at": "2025-04-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 44,
+    "fields": {
+      "full_name": "Козлов Алексей Владимирович",
+      "position": 8,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee44@tpu.ru",
+      "phone": "+7 (3822) 56-34-44",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-04-22T10:00:00Z",
+      "updated_at": "2025-04-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 45,
+    "fields": {
+      "full_name": "Степанов Алексей Георгиевич",
+      "position": 9,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee45@tpu.ru",
+      "phone": "+7 (3822) 56-34-45",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 3,
+      "created_at": "2025-04-25T10:00:00Z",
+      "updated_at": "2025-04-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 46,
+    "fields": {
+      "full_name": "Николаев Алексей Денисович",
+      "position": 10,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee46@tpu.ru",
+      "phone": "+7 (3822) 56-34-46",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 4,
+      "created_at": "2025-04-28T10:00:00Z",
+      "updated_at": "2025-04-28T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 47,
+    "fields": {
+      "full_name": "Смирнов Андрей Алексеевич",
+      "position": 1,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee47@tpu.ru",
+      "phone": "+7 (3822) 56-34-47",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 5,
+      "created_at": "2025-05-01T10:00:00Z",
+      "updated_at": "2025-05-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 48,
+    "fields": {
+      "full_name": "Иванов Андрей Артёмович",
+      "position": 2,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee48@tpu.ru",
+      "phone": "+7 (3822) 56-34-48",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 6,
+      "created_at": "2025-05-04T10:00:00Z",
+      "updated_at": "2025-05-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 49,
+    "fields": {
+      "full_name": "Кузнецов Андрей Валентинович",
+      "position": 3,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee49@tpu.ru",
+      "phone": "+7 (3822) 56-34-49",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 7,
+      "created_at": "2025-05-07T10:00:00Z",
+      "updated_at": "2025-05-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 50,
+    "fields": {
+      "full_name": "Попов Андрей Викторович",
+      "position": 4,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee50@tpu.ru",
+      "phone": "+7 (3822) 56-35-50",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 8,
+      "created_at": "2025-05-10T10:00:00Z",
+      "updated_at": "2025-05-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 51,
+    "fields": {
+      "full_name": "Васильев Андрей Вячеславович",
+      "position": 5,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee51@tpu.ru",
+      "phone": "+7 (3822) 56-35-51",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 9,
+      "created_at": "2025-05-13T10:00:00Z",
+      "updated_at": "2025-05-13T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 52,
+    "fields": {
+      "full_name": "Петров Андрей Григорьевич",
+      "position": 6,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee52@tpu.ru",
+      "phone": "+7 (3822) 56-35-52",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 10,
+      "created_at": "2025-05-16T10:00:00Z",
+      "updated_at": "2025-05-16T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 53,
+    "fields": {
+      "full_name": "Соколов Андрей Дмитриевич",
+      "position": 7,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee53@tpu.ru",
+      "phone": "+7 (3822) 56-35-53",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 11,
+      "created_at": "2025-05-19T10:00:00Z",
+      "updated_at": "2025-05-19T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 54,
+    "fields": {
+      "full_name": "Михайлов Андрей Андреевич",
+      "position": 8,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee54@tpu.ru",
+      "phone": "+7 (3822) 56-35-54",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 12,
+      "created_at": "2025-05-22T10:00:00Z",
+      "updated_at": "2025-05-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 55,
+    "fields": {
+      "full_name": "Новиков Андрей Борисович",
+      "position": 9,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee55@tpu.ru",
+      "phone": "+7 (3822) 56-35-55",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-05-25T10:00:00Z",
+      "updated_at": "2025-05-25T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 56,
+    "fields": {
+      "full_name": "Фёдоров Андрей Валерьевич",
+      "position": 10,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee56@tpu.ru",
+      "phone": "+7 (3822) 56-35-56",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-05-28T10:00:00Z",
+      "updated_at": "2025-05-28T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 57,
+    "fields": {
+      "full_name": "Морозов Андрей Витальевич",
+      "position": 1,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee57@tpu.ru",
+      "phone": "+7 (3822) 56-35-57",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 3,
+      "created_at": "2025-05-31T10:00:00Z",
+      "updated_at": "2025-05-31T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 58,
+    "fields": {
+      "full_name": "Волков Андрей Геннадьевич",
+      "position": 2,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee58@tpu.ru",
+      "phone": "+7 (3822) 56-35-58",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 4,
+      "created_at": "2025-06-03T10:00:00Z",
+      "updated_at": "2025-06-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 59,
+    "fields": {
+      "full_name": "Алексеев Андрей Даниилович",
+      "position": 3,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee59@tpu.ru",
+      "phone": "+7 (3822) 56-35-59",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 5,
+      "created_at": "2025-06-06T10:00:00Z",
+      "updated_at": "2025-06-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 60,
+    "fields": {
+      "full_name": "Лебедев Андрей Александрович",
+      "position": 4,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee60@tpu.ru",
+      "phone": "+7 (3822) 56-36-60",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 6,
+      "created_at": "2025-06-09T10:00:00Z",
+      "updated_at": "2025-06-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 61,
+    "fields": {
+      "full_name": "Семёнов Андрей Антонович",
+      "position": 5,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee61@tpu.ru",
+      "phone": "+7 (3822) 56-36-61",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 7,
+      "created_at": "2025-06-12T10:00:00Z",
+      "updated_at": "2025-06-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 62,
+    "fields": {
+      "full_name": "Егоров Андрей Вадимович",
+      "position": 6,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee62@tpu.ru",
+      "phone": "+7 (3822) 56-36-62",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 8,
+      "created_at": "2025-06-15T10:00:00Z",
+      "updated_at": "2025-06-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 63,
+    "fields": {
+      "full_name": "Павлов Андрей Васильевич",
+      "position": 7,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee63@tpu.ru",
+      "phone": "+7 (3822) 56-36-63",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 9,
+      "created_at": "2025-06-18T10:00:00Z",
+      "updated_at": "2025-06-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 64,
+    "fields": {
+      "full_name": "Козлов Андрей Владимирович",
+      "position": 8,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee64@tpu.ru",
+      "phone": "+7 (3822) 56-36-64",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 10,
+      "created_at": "2025-06-21T10:00:00Z",
+      "updated_at": "2025-06-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 65,
+    "fields": {
+      "full_name": "Степанов Андрей Георгиевич",
+      "position": 9,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee65@tpu.ru",
+      "phone": "+7 (3822) 56-36-65",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 11,
+      "created_at": "2025-06-24T10:00:00Z",
+      "updated_at": "2025-06-24T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 66,
+    "fields": {
+      "full_name": "Николаев Андрей Денисович",
+      "position": 10,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee66@tpu.ru",
+      "phone": "+7 (3822) 56-36-66",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 12,
+      "created_at": "2025-06-27T10:00:00Z",
+      "updated_at": "2025-06-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 67,
+    "fields": {
+      "full_name": "Смирнов Антон Алексеевич",
+      "position": 1,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee67@tpu.ru",
+      "phone": "+7 (3822) 56-36-67",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-06-30T10:00:00Z",
+      "updated_at": "2025-06-30T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 68,
+    "fields": {
+      "full_name": "Иванов Антон Артёмович",
+      "position": 2,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee68@tpu.ru",
+      "phone": "+7 (3822) 56-36-68",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-07-03T10:00:00Z",
+      "updated_at": "2025-07-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 69,
+    "fields": {
+      "full_name": "Кузнецов Антон Валентинович",
+      "position": 3,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee69@tpu.ru",
+      "phone": "+7 (3822) 56-36-69",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 3,
+      "created_at": "2025-07-06T10:00:00Z",
+      "updated_at": "2025-07-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 70,
+    "fields": {
+      "full_name": "Попов Антон Викторович",
+      "position": 4,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee70@tpu.ru",
+      "phone": "+7 (3822) 56-37-70",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 2,
+      "group": 4,
+      "created_at": "2025-07-09T10:00:00Z",
+      "updated_at": "2025-07-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 71,
+    "fields": {
+      "full_name": "Васильев Антон Вячеславович",
+      "position": 5,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee71@tpu.ru",
+      "phone": "+7 (3822) 56-37-71",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 5,
+      "created_at": "2025-07-12T10:00:00Z",
+      "updated_at": "2025-07-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 72,
+    "fields": {
+      "full_name": "Петров Антон Григорьевич",
+      "position": 6,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee72@tpu.ru",
+      "phone": "+7 (3822) 56-37-72",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 3,
+      "group": 6,
+      "created_at": "2025-07-15T10:00:00Z",
+      "updated_at": "2025-07-15T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 73,
+    "fields": {
+      "full_name": "Соколов Антон Дмитриевич",
+      "position": 7,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee73@tpu.ru",
+      "phone": "+7 (3822) 56-37-73",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 7,
+      "created_at": "2025-07-18T10:00:00Z",
+      "updated_at": "2025-07-18T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 74,
+    "fields": {
+      "full_name": "Михайлов Антон Андреевич",
+      "position": 8,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee74@tpu.ru",
+      "phone": "+7 (3822) 56-37-74",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 4,
+      "group": 8,
+      "created_at": "2025-07-21T10:00:00Z",
+      "updated_at": "2025-07-21T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 75,
+    "fields": {
+      "full_name": "Новиков Антон Борисович",
+      "position": 9,
+      "bio": "Разрабатывает диагностические комплексы и системы автоматизации эксперимента.",
+      "email": "employee75@tpu.ru",
+      "phone": "+7 (3822) 56-37-75",
+      "show_email": false,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 9,
+      "created_at": "2025-07-24T10:00:00Z",
+      "updated_at": "2025-07-24T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 76,
+    "fields": {
+      "full_name": "Фёдоров Антон Валерьевич",
+      "position": 10,
+      "bio": "Исследует плазменные технологии и взаимодействие плазмы с поверхностью материалов.",
+      "email": "employee76@tpu.ru",
+      "phone": "+7 (3822) 56-37-76",
+      "show_email": true,
+      "show_phone": false,
+      "is_public_contact": false,
+      "direction": 5,
+      "group": 10,
+      "created_at": "2025-07-27T10:00:00Z",
+      "updated_at": "2025-07-27T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 77,
+    "fields": {
+      "full_name": "Морозов Антон Витальевич",
+      "position": 1,
+      "bio": "Работает над созданием новых материалов и покрытий для экстремальных условий.",
+      "email": "employee77@tpu.ru",
+      "phone": "+7 (3822) 56-37-77",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 11,
+      "created_at": "2025-07-30T10:00:00Z",
+      "updated_at": "2025-07-30T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 78,
+    "fields": {
+      "full_name": "Волков Антон Геннадьевич",
+      "position": 2,
+      "bio": "Участвует в проектировании и запуске экспериментальных установок.",
+      "email": "employee78@tpu.ru",
+      "phone": "+7 (3822) 56-37-78",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 6,
+      "group": 12,
+      "created_at": "2025-08-02T10:00:00Z",
+      "updated_at": "2025-08-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 79,
+    "fields": {
+      "full_name": "Алексеев Антон Даниилович",
+      "position": 3,
+      "bio": "Специалист в области импульсных пучков и высоковольтных разрядов.",
+      "email": "employee79@tpu.ru",
+      "phone": "+7 (3822) 56-37-79",
+      "show_email": false,
+      "show_phone": false,
+      "is_public_contact": true,
+      "direction": 1,
+      "group": 1,
+      "created_at": "2025-08-05T10:00:00Z",
+      "updated_at": "2025-08-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "team.employee",
+    "pk": 80,
+    "fields": {
+      "full_name": "Лебедев Антон Александрович",
+      "position": 4,
+      "bio": "Занимается численным моделированием физических процессов и обработкой экспериментальных данных.",
+      "email": "employee80@tpu.ru",
+      "phone": "+7 (3822) 56-38-80",
+      "show_email": true,
+      "show_phone": true,
+      "is_public_contact": false,
+      "direction": 1,
+      "group": 2,
+      "created_at": "2025-08-08T10:00:00Z",
+      "updated_at": "2025-08-08T10:00:00Z"
+    }
   }
 ]
