@@ -1,3 +1,6 @@
+from io import StringIO
+
+from django.core.management import call_command
 from django.db import connection
 from django.test import SimpleTestCase, TestCase
 from django.test.utils import CaptureQueriesContext
@@ -118,6 +121,15 @@ class LayoutTests(SimpleTestCase):
         self.assertIn('привет мира', variants)
         self.assertIn('привет vbhf', variants)
 
+    def test_layout_variants_mixed_script_word(self):
+        variants = get_layout_variants('привtn', max_variants=6)
+        self.assertIn('привет', variants)
+
+    def test_layout_variants_long_mixed_query(self):
+        query = 'привет мир тест дом кот vbhf'
+        variants = get_layout_variants(query, max_variants=8)
+        self.assertIn('привет мир тест дом кот мира', variants)
+
     def test_layout_variants_long_query(self):
         query = 'ghbdtn ghbdtn ghbdtn ghbdtn ghbdtn ghbdtn'
         variants = get_layout_variants(query, max_variants=8)
@@ -141,6 +153,21 @@ class SmartSearchTests(TestCase):
         self.assertEqual(result.match_type, 'fuzzy')
         self.assertEqual(result.queryset.count(), 1)
 
+    def test_publication_short_typo_three_letters(self):
+        publication = Publication.objects.create(title='Дом культуры', year=2024)
+        result = smart_search(Publication.objects.all(), 'доп', PUBLICATION_SEARCH_CONFIG)
+        self.assertEqual(result.match_type, 'fuzzy')
+        self.assertEqual(result.queryset.get().pk, publication.pk)
+
+    def test_equipment_short_typo_in_code_token(self):
+        equipment = Equipment.objects.create(
+            title='Импульсный ускоритель электронов ИУЭ-1',
+            description='Описание',
+        )
+        result = smart_search(Equipment.objects.all(), 'иуж', EQUIPMENT_SEARCH_CONFIG)
+        self.assertEqual(result.match_type, 'fuzzy')
+        self.assertEqual(result.queryset.get().pk, equipment.pk)
+
     def test_query_with_tab_is_normalized(self):
         publication = Publication.objects.create(title='Привет мир', year=2024)
         result = smart_search(
@@ -150,6 +177,25 @@ class SmartSearchTests(TestCase):
         )
         self.assertEqual(result.match_type, 'exact')
         self.assertEqual(result.queryset.get().pk, publication.pk)
+
+    def test_overlong_query_is_truncated(self):
+        result = smart_search(
+            Publication.objects.all(),
+            'a' * 400,
+            PUBLICATION_SEARCH_CONFIG,
+        )
+        self.assertLessEqual(len(result.query), 300)
+
+    def test_rebuild_search_index_after_bulk_create(self):
+        Publication.objects.bulk_create(
+            [Publication(title='Plasma Bulk', slug='plasma-bulk', year=2024)]
+        )
+        publication = Publication.objects.get(slug='plasma-bulk')
+        self.assertEqual(publication.search_text, '')
+
+        call_command('rebuild_search_index', stdout=StringIO())
+        publication.refresh_from_db()
+        self.assertIn('plasma bulk', publication.search_text)
 
     def test_publication_yo_normalization(self):
         publication = Publication.objects.create(title='Алёхин Алексей', year=2024)
@@ -248,6 +294,20 @@ class SmartSearchTests(TestCase):
         result = smart_search(
             Equipment.objects.all(),
             'ghbdtn vbhf',
+            EQUIPMENT_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'fuzzy')
+        self.assertIsNotNone(result.used_query)
+        self.assertEqual(result.queryset.get().pk, equipment.pk)
+
+    def test_layout_short_typo_fallback(self):
+        equipment = Equipment.objects.create(
+            title='Привет дом',
+            description='Описание',
+        )
+        result = smart_search(
+            Equipment.objects.all(),
+            'ghbdtn lhv',
             EQUIPMENT_SEARCH_CONFIG,
         )
         self.assertEqual(result.match_type, 'fuzzy')

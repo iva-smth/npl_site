@@ -6,7 +6,10 @@ from team.models import Employee
 
 
 class Command(BaseCommand):
-    help = 'Перестраивает поисковый индекс (search_text) для всех моделей'
+    help = (
+        'Перестраивает поисковый индекс (search_text) для всех моделей. '
+        'Запускайте после bulk-импорта/обновлений в обход сигналов.'
+    )
     
     def handle(self, *args, **options):
         self.stdout.write('Начинаю перестройку поискового индекса...')

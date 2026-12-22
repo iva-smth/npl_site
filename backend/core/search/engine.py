@@ -18,7 +18,19 @@
 from dataclasses import dataclass
 
 from django.contrib.postgres.search import TrigramWordSimilarity
-from django.db.models import Case, F, IntegerField, Min, Q, QuerySet, Value, When
+from django.db import connection
+from django.db.models import (
+    BooleanField,
+    Case,
+    F,
+    IntegerField,
+    Min,
+    Q,
+    QuerySet,
+    Value,
+    When,
+)
+from django.db.models.expressions import RawSQL
 from django.db.models.functions import Greatest, Lower
 
 from .config import SearchConfig
@@ -38,6 +50,9 @@ class SearchResult:
 
 
 _SEARCH_IN_ORDER = ('title', 'abstract', 'authors', 'doi')
+MAX_QUERY_LENGTH = 300
+SHORT_TYPO_LENGTH = 3
+SHORT_TYPO_MAX_DISTANCE = 1
 
 
 def _parse_search_in(search_in: str, config: SearchConfig) -> set[str]:
@@ -174,13 +189,13 @@ def smart_search(
     if queryset is None:
         raise ValueError('smart_search: queryset must not be None')
 
-    q = query.strip()
+    q = (query or '').strip()[:MAX_QUERY_LENGTH]
     modes = _parse_search_in(search_in, config)
     effective_search_in = _format_search_in(modes)
     if not q:
         return SearchResult(
             queryset=queryset.distinct(),
-            query=query,
+            query=q,
             search_in=effective_search_in,
         )
 
@@ -199,7 +214,7 @@ def smart_search(
     if qs.exists():
         return SearchResult(
             queryset=qs.distinct(),
-            query=query,
+            query=q,
             used_query=None,
             match_type='exact',
             is_approximate=False,
@@ -219,7 +234,7 @@ def smart_search(
         if qs.exists():
             return SearchResult(
                 queryset=qs.distinct(),
-                query=query,
+                query=q,
                 used_query=q,
                 match_type='multiword',
                 is_approximate=True,
@@ -241,7 +256,7 @@ def smart_search(
             if qs.exists():
                 return SearchResult(
                     queryset=qs.distinct(),
-                    query=query,
+                    query=q,
                     used_query=q,
                     match_type='code',
                     is_approximate=True,
@@ -253,7 +268,7 @@ def smart_search(
     if qs.exists():
         return SearchResult(
             queryset=qs.distinct(),
-            query=query,
+            query=q,
             used_query=None,
             match_type='fuzzy',
             is_approximate=True,
@@ -276,7 +291,7 @@ def smart_search(
         )
         return SearchResult(
             queryset=qs.distinct(),
-            query=query,
+            query=q,
             used_query=variant,
             match_type='layout',
             is_approximate=False,
@@ -292,7 +307,7 @@ def smart_search(
         qs = _typo_search(queryset, v_norm, modes, config)
         return SearchResult(
             queryset=qs.distinct(),
-            query=query,
+            query=q,
             used_query=variant,
             match_type='fuzzy',
             is_approximate=True,
@@ -302,7 +317,7 @@ def smart_search(
     # Ничего не найдено
     return SearchResult(
         queryset=queryset.none(),
-        query=query,
+        query=q,
         match_type=None,
         search_in=effective_search_in,
     )
@@ -450,6 +465,16 @@ def _typo_search(
     score_aliases: list[str] = []
 
     for idx, word in enumerate(words):
+        if len(word) == SHORT_TYPO_LENGTH:
+            qs, word_q = _short_word_condition(
+                qs,
+                fields,
+                word,
+                prefix=f'short_typo_{idx}',
+            )
+            qs = qs.filter(word_q)
+            continue
+
         if len(word) < config.typo_min_length:
             word_q = Q()
             for field_name in fields:
@@ -493,6 +518,45 @@ def _typo_similarity_expression(word: str, field_name: str):
     return TrigramWordSimilarity(Value(word), field_expr)
 
 
+def _short_word_typo_expression(word: str, field_name: str):
+    """Levenshtein-проверка короткого слова по токенам поля.
+
+    pg_trgm плохо работает на 3-буквенных словах, поэтому для них
+    используется расстояние Левенштейна (расширение fuzzystrmatch).
+    """
+    quoted_field = connection.ops.quote_name(field_name)
+    return RawSQL(
+        f"EXISTS ("
+        f"SELECT 1 FROM regexp_split_to_table("
+        f"LOWER(COALESCE({quoted_field}, '')), '[^[:alpha:]]+') AS token "
+        f"WHERE token <> '' AND levenshtein(token, %s) <= %s"
+        f")",
+        (word, SHORT_TYPO_MAX_DISTANCE),
+        output_field=BooleanField(),
+    )
+
+
+def _short_word_condition(
+    queryset: QuerySet,
+    fields: list[str],
+    word: str,
+    prefix: str,
+) -> tuple[QuerySet, Q]:
+    """Строит условие для короткого слова: Levenshtein для обычных полей,
+    точная подстрока — для связанных (M2M) полей."""
+    word_q = Q()
+    for field_idx, field_name in enumerate(fields):
+        if '__' in field_name:
+            word_q |= Q(**{f'{field_name}__icontains': word})
+            continue
+        alias = f'{prefix}_{field_idx}'
+        queryset = queryset.annotate(
+            **{alias: _short_word_typo_expression(word, field_name)}
+        )
+        word_q |= Q(**{alias: True})
+    return queryset, word_q
+
+
 def _typo_threshold_for_word(word: str, config: SearchConfig) -> float:
     """Адаптивный порог: короткие слова требуют большей похожести."""
     threshold = config.typo_threshold
@@ -533,6 +597,16 @@ def _find_first_typo_variant(
 
         variant_q = Q()
         for word_idx, word in enumerate(words):
+            if len(word) == SHORT_TYPO_LENGTH:
+                qs, word_q = _short_word_condition(
+                    qs,
+                    fields,
+                    word,
+                    prefix=f'fallback_short_typo_{variant_idx}_{word_idx}',
+                )
+                variant_q &= word_q
+                continue
+
             if len(word) < config.typo_min_length:
                 word_q = Q()
                 for field_name in fields:

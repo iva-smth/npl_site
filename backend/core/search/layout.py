@@ -255,32 +255,115 @@ def generate_alternative_variants(query: str, max_variants: int = 4) -> List[str
     return variants
 
 
+_LATIN_RE = re.compile(r'[A-Za-z]')
+_CYRILLIC_RE = re.compile(r'[а-яА-ЯёЁ]')
+
+
+def _convert_latin_chars_to_ru(word: str) -> str:
+    return ''.join(
+        LAYOUT_MAP_EN_TO_RU.get(ch, ch) if _LATIN_RE.match(ch) else ch
+        for ch in word
+    )
+
+
+def _convert_cyrillic_chars_to_en(word: str) -> str:
+    return ''.join(
+        LAYOUT_MAP_RU_TO_EN.get(ch, ch) if _CYRILLIC_RE.match(ch) else ch
+        for ch in word
+    )
+
+
+def _get_word_options(word: str) -> List[str]:
+    """Варианты конвертации одного слова.
+
+    Для смешанных слов (часть букв латиницей, часть кириллицей)
+    конвертируется только меньшинство в сторону доминирующего алфавита.
+    """
+    options = [word]
+    latin_count = len(_LATIN_RE.findall(word))
+    cyrillic_count = len(_CYRILLIC_RE.findall(word))
+    candidates: List[str] = []
+
+    if latin_count and not cyrillic_count:
+        converted = convert_layout(word, 'en->ru')
+        if converted and converted != word:
+            candidates.append(converted)
+    elif cyrillic_count and not latin_count:
+        converted = convert_layout(word, 'ru->en')
+        if converted and converted != word:
+            candidates.append(converted)
+    elif latin_count and cyrillic_count:
+        if cyrillic_count >= latin_count:
+            converted = _convert_latin_chars_to_ru(word)
+            if converted and converted != word:
+                candidates.append(converted)
+        if latin_count >= cyrillic_count:
+            converted = _convert_cyrillic_chars_to_en(word)
+            if converted and converted != word and converted not in candidates:
+                candidates.append(converted)
+
+    for converted in candidates:
+        if converted not in options:
+            options.append(converted)
+    return options
+
+
 def _word_layout_variants(query: str, max_variants: int) -> List[str]:
     """
-    Генерирует комбинации конвертации отдельных слов.
+    Генерирует варианты конвертации отдельных слов.
     Слова с цифрами конвертируются: буквы меняются, цифры сохраняются.
-    Комбинации с меньшим числом изменённых слов идут раньше.
+    Для запросов длиннее 5 слов генерируются только одиночные конверсии,
+    приоритет — словам из миноритарного алфавита запроса.
     """
     words = query.split(' ')
-    if len(words) <= 1 or len(words) > 5:
+    if not words or not any(words):
         return []
 
-    word_options: List[List[str]] = []
-    for word in words:
-        has_latin = bool(re.search(r'[a-zA-Z]', word))
-        has_cyrillic = bool(re.search(r'[а-яА-ЯёЁ]', word))
-        options = [word]
+    word_options = [_get_word_options(word) for word in words]
 
-        if has_latin and not has_cyrillic:
-            converted = convert_layout(word, 'en->ru')
-        elif has_cyrillic and not has_latin:
-            converted = convert_layout(word, 'ru->en')
+    if len(words) == 1:
+        return [
+            option for option in word_options[0][1:]
+            if option != query
+        ][:max_variants]
+
+    if len(words) > 5:
+        latin_total = len(_LATIN_RE.findall(query))
+        cyrillic_total = len(_CYRILLIC_RE.findall(query))
+        if cyrillic_total > latin_total:
+            majority = 'cyrillic'
+        elif latin_total > cyrillic_total:
+            majority = 'latin'
         else:
-            converted = None
+            majority = None
 
-        if converted and converted != word:
-            options.append(converted)
-        word_options.append(options)
+        def _majority_score(text: str) -> int:
+            if majority == 'cyrillic':
+                return len(_CYRILLIC_RE.findall(text))
+            if majority == 'latin':
+                return len(_LATIN_RE.findall(text))
+            return 0
+
+        entries: List[Tuple[int, int, str]] = []
+        for idx, options in enumerate(word_options):
+            base_score = _majority_score(options[0])
+            for option in options[1:]:
+                priority = 0 if _majority_score(option) > base_score else 1
+                entries.append((priority, idx, option))
+        entries.sort(key=lambda item: (item[0], item[1]))
+
+        result: List[str] = []
+        seen: set[str] = set()
+        for _, idx, option in entries:
+            variant_words = list(words)
+            variant_words[idx] = option
+            text = ' '.join(variant_words)
+            if text != query and text not in seen:
+                seen.add(text)
+                result.append(text)
+                if len(result) >= max_variants:
+                    break
+        return result
 
     combos: List[Tuple[int, str]] = []
 
