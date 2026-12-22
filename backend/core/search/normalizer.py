@@ -15,7 +15,6 @@ HOMOGLYPH_CYR_TO_LAT = {
     'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't',
     'у': 'y', 'х': 'x',
 }
-HOMOGLYPH_LAT_TO_CYR = {v: k for k, v in HOMOGLYPH_CYR_TO_LAT.items()}
 
 # Паттерн для извлечения буквенно-цифрового кода из title.
 # Поддерживает:
