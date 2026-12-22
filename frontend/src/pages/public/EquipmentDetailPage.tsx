@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/services/equipment';
+import { DetailPageSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { Equipment } from '../../types';
 
 export function EquipmentDetailPage() {
@@ -19,8 +21,10 @@ export function EquipmentDetailPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) {
-    return <div className="container mx-auto px-4 py-8 text-center">Загрузка...</div>;
+  const showLoading = useDelayedLoading(loading && !equipment, 150);
+
+  if (loading && !equipment) {
+    return showLoading ? <DetailPageSkeleton /> : <div className="min-h-[60vh]" />;
   }
 
   if (!equipment) {

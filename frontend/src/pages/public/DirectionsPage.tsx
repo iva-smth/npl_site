@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { directionsApi } from '../../api/services/directions';
+import { DetailPageSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { ResearchDirection } from '../../types';
 
 export function DirectionsPage() {
@@ -18,12 +20,10 @@ export function DirectionsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const showLoading = useDelayedLoading(loading, 150);
+
   if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center">Загрузка...</div>
-      </div>
-    );
+    return showLoading ? <DetailPageSkeleton /> : <div className="min-h-[60vh]" />;
   }
 
   return (

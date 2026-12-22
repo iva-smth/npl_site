@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { publicationsApi } from '../../api/services/publications';
+import { DetailPageSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { PublicationDetail } from '../../types';
 
 export function PublicationDetailPage() {
@@ -17,7 +19,11 @@ export function PublicationDetailPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="container mx-auto px-4 py-8">Загрузка...</div>;
+  const showLoading = useDelayedLoading(loading && !pub, 150);
+
+  if (loading && !pub) {
+    return showLoading ? <DetailPageSkeleton /> : <div className="min-h-[60vh]" />;
+  }
   if (!pub) return <div className="container mx-auto px-4 py-8 text-center">Публикация не найдена</div>;
 
   // Разделяем авторов для детального просмотра

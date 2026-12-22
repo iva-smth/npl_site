@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { teamApi } from '../../api/services/team';
 import { ContactCard } from '../../components/ContactCard';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { Employee } from '../../types';
 
 export function ContactsPage() {
@@ -15,6 +16,8 @@ export function ContactsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const showLoading = useDelayedLoading(loading, 150);
+
   return (
     <div className="container mx-auto px-4 py-8 min-h-screen">
       <div className="max-w-3xl mx-auto text-center mb-12">
@@ -25,12 +28,14 @@ export function ContactsPage() {
         </p>
       </div>
 
-      {loading ? (
+      {showLoading ? (
         <div className="space-y-4 animate-pulse max-w-4xl mx-auto">
           {[...Array(3)].map((_, i) => (
             <div key={i} className="h-24 bg-gray-100 rounded-xl w-full"></div>
           ))}
         </div>
+      ) : loading ? (
+        <div className="min-h-[300px]" />
       ) : contacts.length > 0 ? (
         <div className="flex flex-col gap-4 max-w-4xl mx-auto">
           {contacts.map(emp => (

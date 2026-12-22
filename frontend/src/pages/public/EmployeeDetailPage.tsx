@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { teamApi } from '../../api/services/team';
 import { PublicationCarousel } from '../../components/PublicationCarousel';
+import { DetailPageSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { EmployeeDetail } from '../../types';
 
 export function EmployeeDetailPage() {
@@ -18,7 +20,11 @@ export function EmployeeDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className="container mx-auto px-4 py-8">Загрузка...</div>;
+  const showLoading = useDelayedLoading(loading && !employee, 150);
+
+  if (loading && !employee) {
+    return showLoading ? <DetailPageSkeleton /> : <div className="min-h-[60vh]" />;
+  }
   if (!employee) return <div className="container mx-auto px-4 py-8 text-center">Сотрудник не найден</div>;
 
   return (

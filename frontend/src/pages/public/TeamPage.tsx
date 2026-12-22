@@ -5,6 +5,8 @@ import { directionsApi } from '../../api/services/directions';
 import { EmployeeCard } from '../../components/EmployeeCard';
 import { TeamFilterTree } from '../../components/TeamFilterTree';
 import { SearchHint } from '../../components/SearchHint';
+import { CardGridSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { Employee, ResearchDirection } from '../../types';
 
@@ -21,7 +23,6 @@ export function TeamPage() {
   const selectedGroupId = groupParam ? Number(groupParam) : null;
 
   const [directions, setDirections] = useState<ResearchDirection[]>([]);
-  const [loading, setLoading] = useState(true);
 
   // Формируем extraParams из фильтров
   const extraParams = useMemo(() => {
@@ -35,13 +36,21 @@ export function TeamPage() {
   const {
     data: searchData,
     loading: searchLoading,
+    isFetching: searchFetching,
+    error: searchError,
     query: searchQuery,
     setQuery: setSearchQuery,
+    refetch: refetchSearch,
   } = useSmartSearch<Employee>({
     endpoint: '/employees/search/',
     initialQuery: searchParam,
     extraParams,
   });
+
+  const showSearchSkeleton = useDelayedLoading(
+    searchLoading && !searchData,
+    150,
+  );
 
   // Загрузка направлений
   useEffect(() => {
@@ -50,21 +59,27 @@ export function TeamPage() {
       .then((res) => {
         if (res.data?.results) setDirections(res.data.results);
       })
-      .catch((err) => console.error('Ошибка загрузки направлений:', err))
-      .finally(() => setLoading(false));
+      .catch((err) => console.error('Ошибка загрузки направлений:', err));
   }, []);
 
-  // Синхронизация поиска с URL
+  // Синхронизация поиска с URL (с задержкой, чтобы не обновлять URL на каждый символ)
   useEffect(() => {
     const currentSearch = searchParams.get('search') || '';
-    if (currentSearch !== searchQuery) {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (searchQuery) next.set('search', searchQuery);
-        else next.delete('search');
-        return next;
-      });
-    }
+    if (currentSearch === searchQuery) return;
+
+    const timer = setTimeout(() => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (searchQuery) next.set('search', searchQuery);
+          else next.delete('search');
+          return next;
+        },
+        { replace: true },
+      );
+    }, searchQuery.trim() ? 400 : 0);
+
+    return () => clearTimeout(timer);
   }, [searchQuery, searchParams, setSearchParams]);
 
   // Фильтрация результатов поиска
@@ -187,22 +202,58 @@ export function TeamPage() {
             onReset={() => setSearchQuery('')}
           />
 
-          {loading || searchLoading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 animate-pulse min-h-[400px]">
-              {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-80 bg-gray-100 rounded-xl" />
-              ))}
+          {searchFetching && searchData && (
+            <div className="mb-3 text-sm text-gray-400">Обновление результатов…</div>
+          )}
+
+          {searchError && searchData && (
+            <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+              <span>Не удалось обновить результаты. Показаны предыдущие данные.</span>
+              <button
+                type="button"
+                onClick={refetchSearch}
+                className="shrink-0 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 font-medium"
+              >
+                Повторить
+              </button>
             </div>
-          ) : filteredResults.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredResults.map((emp) => (
-                <EmployeeCard key={emp.id} employee={emp} />
-              ))}
+          )}
+
+          {showSearchSkeleton ? (
+            <CardGridSkeleton />
+          ) : searchError && !searchData ? (
+            <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+              <p className="text-gray-700 text-lg mb-4">{searchError}</p>
+              <button
+                type="button"
+                onClick={refetchSearch}
+                className="px-4 py-2 bg-primary text-white rounded hover:bg-opacity-90"
+              >
+                Попробовать снова
+              </button>
+            </div>
+          ) : searchData ? (
+            <div
+              className={
+                searchFetching
+                  ? 'opacity-60 transition-opacity'
+                  : 'transition-opacity'
+              }
+            >
+              {filteredResults.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {filteredResults.map((emp) => (
+                    <EmployeeCard key={emp.id} employee={emp} />
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300 min-h-[400px] flex flex-col items-center justify-center gap-2">
+                  <p className="text-gray-500 text-lg">Сотрудники не найдены</p>
+                </div>
+              )}
             </div>
           ) : (
-            <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300 min-h-[400px] flex flex-col items-center justify-center gap-2">
-              <p className="text-gray-500 text-lg">Сотрудники не найдены</p>
-            </div>
+            <div className="min-h-[400px]" />
           )}
         </main>
       </div>

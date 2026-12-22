@@ -4,6 +4,8 @@ import { useParams, Link } from 'react-router-dom';
 import { directionsApi } from '../../api/services/directions';
 import { GroupCard } from '../../components/GroupCard';
 import { EmployeeCard } from '../../components/EmployeeCard';
+import { DetailPageSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { ResearchDirection, Employee, ResearchGroup } from '../../types';
 
 export function DirectionPage() {
@@ -20,12 +22,10 @@ export function DirectionPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) {
-    return (
-      <div className="container mx-auto px-4 py-8 min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-primary text-xl font-medium">Загрузка данных...</div>
-      </div>
-    );
+  const showLoading = useDelayedLoading(loading && !direction, 150);
+
+  if (loading && !direction) {
+    return showLoading ? <DetailPageSkeleton /> : <div className="min-h-[60vh]" />;
   }
 
   if (!direction) {

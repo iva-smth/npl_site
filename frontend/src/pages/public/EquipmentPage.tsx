@@ -1,8 +1,10 @@
 // frontend/src/pages/public/EquipmentPage.tsx
-import { useCallback, useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { equipmentApi } from '../../api/services/equipment';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
+import { CardGridSkeleton } from '../../components/LoadingStates';
 import { SearchHint } from '../../components/SearchHint';
 import type {
   Equipment,
@@ -151,13 +153,30 @@ export function EquipmentPage() {
   const {
     data: searchData,
     loading: searchLoading,
+    isFetching: searchFetching,
+    error: searchError,
     query: searchQuery,
     setQuery: setSearchQuery,
+    refetch: refetchSearch,
   } = useSmartSearch<Equipment>({
     endpoint: '/equipment/search/',
     initialQuery: searchParam,
     extraParams,
   });
+
+  const showSearchSkeleton = useDelayedLoading(
+    searchLoading && !searchData,
+    150,
+  );
+  const searchUrlTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (searchUrlTimerRef.current) {
+        clearTimeout(searchUrlTimerRef.current);
+      }
+    };
+  }, []);
 
   // Загрузка фильтров
   useEffect(() => {
@@ -187,15 +206,33 @@ export function EquipmentPage() {
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchQuery(value);
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev);
-          if (value) next.set('search', value);
-          else next.delete('search');
-          return next;
-        },
-        { replace: true },
-      );
+
+      if (searchUrlTimerRef.current) {
+        clearTimeout(searchUrlTimerRef.current);
+        searchUrlTimerRef.current = null;
+      }
+
+      const updateUrl = () => {
+        setSearchParams(
+          (prev) => {
+            const next = new URLSearchParams(prev);
+            if (value) next.set('search', value);
+            else next.delete('search');
+            return next;
+          },
+          { replace: true },
+        );
+      };
+
+      if (value.trim() === '') {
+        updateUrl();
+        return;
+      }
+
+      searchUrlTimerRef.current = setTimeout(() => {
+        searchUrlTimerRef.current = null;
+        updateUrl();
+      }, 400);
     },
     [setSearchQuery, setSearchParams],
   );
@@ -242,6 +279,10 @@ export function EquipmentPage() {
   /** Сброс ВСЕХ фильтров одним действием. */
   const handleResetAll = () => {
     setSearchQuery('');
+    if (searchUrlTimerRef.current) {
+      clearTimeout(searchUrlTimerRef.current);
+      searchUrlTimerRef.current = null;
+    }
     setSearchParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -421,10 +462,44 @@ export function EquipmentPage() {
             onReset={() => handleSearchChange('')}
           />
 
-          {searchLoading ? (
-            <div className="text-center py-10 text-gray-500">Поиск...</div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {searchFetching && searchData && (
+            <div className="mb-3 text-sm text-gray-400">Обновление результатов…</div>
+          )}
+
+          {searchError && searchData && (
+            <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+              <span>Не удалось обновить результаты. Показаны предыдущие данные.</span>
+              <button
+                type="button"
+                onClick={refetchSearch}
+                className="shrink-0 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 font-medium"
+              >
+                Повторить
+              </button>
+            </div>
+          )}
+
+          {showSearchSkeleton ? (
+            <CardGridSkeleton />
+          ) : searchError && !searchData ? (
+            <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+              <p className="text-gray-700 text-lg mb-4">{searchError}</p>
+              <button
+                type="button"
+                onClick={refetchSearch}
+                className="px-4 py-2 bg-primary text-white rounded hover:bg-opacity-90"
+              >
+                Попробовать снова
+              </button>
+            </div>
+          ) : searchData ? (
+            <div
+              className={
+                searchFetching
+                  ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 opacity-60 transition-opacity'
+                  : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity'
+              }
+            >
               {filteredResults.length > 0 ? (
                 filteredResults.map((item) => (
                   <Link
@@ -466,6 +541,8 @@ export function EquipmentPage() {
                 </div>
               )}
             </div>
+          ) : (
+            <div className="min-h-[400px]" />
           )}
         </main>
       </div>

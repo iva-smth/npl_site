@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { directionsApi } from '../../api/services/directions';
 import { EmployeeCard } from '../../components/EmployeeCard';
+import { DetailPageSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import type { ResearchGroup, ResearchTopic, Employee } from '../../types';
 
 export function GroupDetailPage() {
@@ -18,7 +20,11 @@ export function GroupDetailPage() {
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (loading) return <div className="container mx-auto px-4 py-8">Загрузка...</div>;
+  const showLoading = useDelayedLoading(loading && !group, 150);
+
+  if (loading && !group) {
+    return showLoading ? <DetailPageSkeleton /> : <div className="min-h-[60vh]" />;
+  }
   if (!group) return <div className="container mx-auto px-4 py-8 text-center">Группа не найдена</div>;
 
   return (

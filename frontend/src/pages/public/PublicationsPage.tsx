@@ -1,9 +1,11 @@
 // frontend/src/pages/public/PublicationsPage.tsx
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PublicationCard } from '../../components/PublicationCard';
 import { PublicationFilters, ALL_SEARCH_AREAS, type SearchArea,} from '../../components/PublicationFilters';
 import { SearchHint } from '../../components/SearchHint';
+import { ListSkeleton } from '../../components/LoadingStates';
+import { useDelayedLoading } from '../../hooks/useDelayedLoading';
 import { useSmartSearch } from '../../hooks/useSmartSearch';
 import type { PublicationList } from '../../types';
 
@@ -62,13 +64,27 @@ export function PublicationsPage() {
   const {
     data,
     loading,
+    isFetching,
+    error,
     query: searchQuery,
     setQuery: setSearchQuery,
+    refetch,
   } = useSmartSearch<PublicationList>({
     endpoint: '/publications/search/',
     initialQuery: searchParam || '',
     extraParams,
   });
+
+  const showInitialSkeleton = useDelayedLoading(loading && !data, 150);
+  const searchUrlTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (searchUrlTimerRef.current) {
+        clearTimeout(searchUrlTimerRef.current);
+      }
+    };
+  }, []);
 
   // ====== Утилиты обновления URL ======
   const updateFilter = useCallback(
@@ -127,7 +143,21 @@ export function PublicationsPage() {
   const handleSearchChange = useCallback(
     (value: string) => {
       setSearchQuery(value);
-      updateFilter('search', value || null);
+
+      if (searchUrlTimerRef.current) {
+        clearTimeout(searchUrlTimerRef.current);
+        searchUrlTimerRef.current = null;
+      }
+
+      if (value.trim() === '') {
+        updateFilter('search', null);
+        return;
+      }
+
+      searchUrlTimerRef.current = setTimeout(() => {
+        searchUrlTimerRef.current = null;
+        updateFilter('search', value || null);
+      }, 400);
     },
     [setSearchQuery, updateFilter],
   );
@@ -227,57 +257,87 @@ export function PublicationsPage() {
             onReset={() => handleSearchChange('')}
           />
 
-          {loading ? (
-            <div className="space-y-4 animate-pulse">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-32 bg-gray-100 rounded-xl w-full"></div>
-              ))}
+          {isFetching && data && (
+            <div className="mb-3 text-sm text-gray-400">Обновление результатов…</div>
+          )}
+
+          {error && data && (
+            <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
+              <span>Не удалось обновить результаты. Показаны предыдущие данные.</span>
+              <button
+                type="button"
+                onClick={refetch}
+                className="shrink-0 px-3 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 font-medium"
+              >
+                Повторить
+              </button>
             </div>
-          ) : data?.results.length ? (
-            <>
-              <div className="space-y-4 mb-8">
-                {data.results.map((pub) => (
-                  <PublicationCard key={pub.id} pub={pub} />
-                ))}
-              </div>
-              {/* Пагинация */}
-              {(data.next || data.previous) && (
-                <div className="flex justify-center items-center gap-2 mt-8">
-                  {data.previous && (
-                    <button
-                      onClick={() => {
-                        const p = getPageFromUrl(data.previous);
-                        if (p) handlePageChange(p);
-                      }}
-                      className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-primary font-medium"
-                    >
-                      ← Назад
-                    </button>
+          )}
+
+          {showInitialSkeleton ? (
+            <ListSkeleton />
+          ) : error && !data ? (
+            <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+              <p className="text-gray-700 text-lg mb-4">{error}</p>
+              <button
+                type="button"
+                onClick={refetch}
+                className="px-4 py-2 bg-primary text-white rounded hover:bg-opacity-90"
+              >
+                Попробовать снова
+              </button>
+            </div>
+          ) : data ? (
+            <div className={isFetching ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+              {data.results.length ? (
+                <>
+                  <div className="space-y-4 mb-8">
+                    {data.results.map((pub) => (
+                      <PublicationCard key={pub.id} pub={pub} />
+                    ))}
+                  </div>
+                  {/* Пагинация */}
+                  {(data.next || data.previous) && (
+                    <div className="flex justify-center items-center gap-2 mt-8">
+                      {data.previous && (
+                        <button
+                          onClick={() => {
+                            const p = getPageFromUrl(data.previous);
+                            if (p) handlePageChange(p);
+                          }}
+                          className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-primary font-medium"
+                        >
+                          ← Назад
+                        </button>
+                      )}
+                      <span className="text-sm text-gray-500 px-4">
+                        Страница {pageParam || 1}
+                      </span>
+                      {data.next && (
+                        <button
+                          onClick={() => {
+                            const p = getPageFromUrl(data.next);
+                            if (p) handlePageChange(p);
+                          }}
+                          className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-primary font-medium"
+                        >
+                          Далее →
+                        </button>
+                      )}
+                    </div>
                   )}
-                  <span className="text-sm text-gray-500 px-4">
-                    Страница {pageParam || 1}
-                  </span>
-                  {data.next && (
-                    <button
-                      onClick={() => {
-                        const p = getPageFromUrl(data.next);
-                        if (p) handlePageChange(p);
-                      }}
-                      className="px-4 py-2 border rounded-lg hover:bg-gray-50 text-primary font-medium"
-                    >
-                      Далее →
-                    </button>
-                  )}
+                </>
+              ) : (
+                <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+                  <p className="text-gray-500 text-lg">Публикации не найдены</p>
+                  <p className="text-gray-400 text-sm mt-2">
+                    Попробуйте изменить параметры поиска или фильтрации
+                  </p>
                 </div>
               )}
-            </>
-          ) : (
-            <div className="text-center py-20 bg-gray-50 rounded-xl border border-dashed border-gray-300">
-              <p className="text-gray-500 text-lg">Публикации не найдены</p>
-              <p className="text-gray-400 text-sm mt-2">
-                Попробуйте изменить параметры поиска или фильтрации
-              </p>
             </div>
+          ) : (
+            <div className="min-h-[400px]" />
           )}
         </main>
       </div>
