@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { coreApi } from '../../api/services/core';
 import { DirectionSlider } from '../../components/Slider';
 import { PublicationCarousel } from '../../components/PublicationCarousel';

@@ -71,11 +71,20 @@ class EquipmentViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='search')
     def search(self, request):
-        """Умный поиск оборудования с каскадом: exact → layout → code → multiword."""
+        """Умный поиск оборудования."""
         query = request.query_params.get('q', '').strip()
+        search_in = request.query_params.get('search_in', 'all')
+        ordering_param = request.query_params.get('ordering')
+        rank_by_title = not ordering_param
         qs = self.get_queryset()
         qs = self.filter_queryset(qs)
-        result = smart_search(qs, query, EQUIPMENT_SEARCH_CONFIG)
+        result = smart_search(
+            qs,
+            query,
+            EQUIPMENT_SEARCH_CONFIG,
+            search_in=search_in,
+            rank_by_title=rank_by_title,
+        )
 
         page = self.paginate_queryset(result.queryset)
         if page is not None:

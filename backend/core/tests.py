@@ -239,3 +239,132 @@ class SmartSearchTests(TestCase):
         position.save()
         employee.refresh_from_db()
         self.assertIn('профессор', employee.search_text)
+
+
+class SearchApiTests(TestCase):
+    def setUp(self):
+        self.publication = Publication.objects.create(
+            title='Alpha Quantum',
+            abstract='beta gamma',
+            external_authors='Delta Author',
+            year=2024,
+        )
+        self.equipment = Equipment.objects.create(
+            title='Microscope BK-500',
+            description='optical device',
+            specs='magnification 100',
+            doi='10.1000/eq1',
+        )
+        self.employee = Employee.objects.create(full_name='Иванов Иван')
+
+    def test_search_endpoints_return_uniform_response(self):
+        cases = [
+            ('/api/v1/publications/search/', 'quantum'),
+            ('/api/v1/equipment/search/', 'microscope'),
+            ('/api/v1/employees/search/', 'иванов'),
+        ]
+        required_keys = {
+            'query',
+            'used_query',
+            'match_type',
+            'is_approximate',
+            'search_in',
+            'count',
+            'next',
+            'previous',
+            'results',
+        }
+        for url, query in cases:
+            with self.subTest(url=url):
+                response = self.client.get(url, {'q': query})
+                self.assertEqual(response.status_code, 200)
+                data = response.json()
+                self.assertTrue(required_keys.issubset(data.keys()))
+                self.assertEqual(data['search_in'], 'all')
+                self.assertGreaterEqual(data['count'], 1)
+
+    def test_publication_search_in_areas(self):
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': 'delta', 'search_in': 'authors'},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['search_in'], 'authors')
+        self.assertEqual(data['match_type'], 'exact')
+        self.assertEqual(data['count'], 1)
+
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': 'beta', 'search_in': 'title'},
+        )
+        self.assertEqual(response.json()['search_in'], 'title')
+        self.assertEqual(response.json()['count'], 0)
+
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': 'delta', 'search_in': 'unknown'},
+        )
+        self.assertEqual(response.json()['search_in'], 'all')
+        self.assertEqual(response.json()['count'], 1)
+
+    def test_equipment_and_employee_search_in_areas(self):
+        response = self.client.get(
+            '/api/v1/equipment/search/',
+            {'q': '10.1000/eq1', 'search_in': 'doi'},
+        )
+        self.assertEqual(response.json()['search_in'], 'doi')
+        self.assertEqual(response.json()['count'], 1)
+
+        response = self.client.get(
+            '/api/v1/equipment/search/',
+            {'q': 'magnification', 'search_in': 'abstract'},
+        )
+        self.assertEqual(response.json()['search_in'], 'abstract')
+        self.assertEqual(response.json()['count'], 1)
+
+        response = self.client.get(
+            '/api/v1/employees/search/',
+            {'q': 'иванов', 'search_in': 'title'},
+        )
+        self.assertEqual(response.json()['search_in'], 'title')
+        self.assertEqual(response.json()['count'], 1)
+
+    def test_publication_search_with_filters(self):
+        Publication.objects.create(title='Alpha Old', year=2020)
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': 'alpha', 'year_from': 2021},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['count'], 1)
+        self.assertEqual(data['results'][0]['id'], self.publication.id)
+
+    def test_empty_query_and_pagination(self):
+        Publication.objects.bulk_create(
+            [
+                Publication(
+                    title=f'Bulk publication {idx}',
+                    slug=f'bulk-publication-{idx}',
+                    year=2020 + (idx % 5),
+                )
+                for idx in range(21)
+            ]
+        )
+
+        response = self.client.get('/api/v1/publications/search/', {'q': ''})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIsNone(data['match_type'])
+        self.assertEqual(data['search_in'], 'all')
+        self.assertGreaterEqual(data['count'], 22)
+        self.assertEqual(len(data['results']), 20)
+        self.assertIsNotNone(data['next'])
+
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': '', 'page': 2},
+        )
+        data = response.json()
+        self.assertGreaterEqual(len(data['results']), 2)

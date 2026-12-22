@@ -213,4 +213,5 @@ export interface SmartSearchResponse<T> extends PaginatedResponse<T> {
   used_query: string | null;
   match_type: 'exact' | 'layout' | 'code' | 'multiword' | 'fuzzy' | null;
   is_approximate: boolean;
+  search_in: string;
 }
