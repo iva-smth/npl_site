@@ -190,12 +190,30 @@ class SmartSearchTests(TestCase):
         Publication.objects.bulk_create(
             [Publication(title='Plasma Bulk', slug='plasma-bulk', year=2024)]
         )
+        Equipment.objects.bulk_create(
+            [
+                Equipment(
+                    title='Bulk Equipment',
+                    slug='bulk-equipment',
+                    description='Bulk description',
+                )
+            ]
+        )
+        Employee.objects.bulk_create([Employee(full_name='Bulk Employee')])
         publication = Publication.objects.get(slug='plasma-bulk')
+        equipment = Equipment.objects.get(slug='bulk-equipment')
+        employee = Employee.objects.get(full_name='Bulk Employee')
         self.assertEqual(publication.search_text, '')
+        self.assertEqual(equipment.search_text, '')
+        self.assertEqual(employee.search_text, '')
 
         call_command('rebuild_search_index', stdout=StringIO())
         publication.refresh_from_db()
+        equipment.refresh_from_db()
+        employee.refresh_from_db()
         self.assertIn('plasma bulk', publication.search_text)
+        self.assertIn('bulk equipment', equipment.search_text)
+        self.assertIn('bulk employee', employee.search_text)
 
     def test_publication_yo_normalization(self):
         publication = Publication.objects.create(title='Алёхин Алексей', year=2024)
@@ -215,6 +233,151 @@ class SmartSearchTests(TestCase):
         )
         self.assertEqual(result.match_type, 'fuzzy')
         self.assertEqual(result.queryset.get().pk, publication.pk)
+
+    def test_smart_search_none_queryset_raises(self):
+        with self.assertRaises(ValueError):
+            smart_search(None, 'query', PUBLICATION_SEARCH_CONFIG)
+
+    def test_empty_query_direct(self):
+        Publication.objects.create(title='Alpha', year=2024)
+        result = smart_search(Publication.objects.all(), '   ', PUBLICATION_SEARCH_CONFIG)
+        self.assertIsNone(result.match_type)
+        self.assertEqual(result.search_in, 'all')
+        self.assertEqual(result.queryset.count(), 1)
+
+    def test_exact_ranking_title_before_abstract(self):
+        abstract_match = Publication.objects.create(
+            title='Beta study',
+            abstract='alpha effect',
+            year=2024,
+        )
+        title_match = Publication.objects.create(
+            title='Alpha study',
+            abstract='beta effect',
+            year=2024,
+        )
+        result = smart_search(
+            Publication.objects.all(),
+            'alpha',
+            PUBLICATION_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'exact')
+        self.assertEqual(
+            list(result.queryset.values_list('pk', flat=True)),
+            [title_match.pk, abstract_match.pk],
+        )
+
+    def test_rank_by_title_false_preserves_ordering(self):
+        newer = Publication.objects.create(title='Alpha New', year=2024)
+        older = Publication.objects.create(title='Alpha Old', year=2020)
+        result = smart_search(
+            Publication.objects.order_by('year'),
+            'alpha',
+            PUBLICATION_SEARCH_CONFIG,
+            rank_by_title=False,
+        )
+        self.assertEqual(
+            list(result.queryset.values_list('pk', flat=True)),
+            [older.pk, newer.pk],
+        )
+
+    def test_m2m_author_matches_are_distinct(self):
+        publication = Publication.objects.create(title='Статья', year=2024)
+        first = Employee.objects.create(full_name='Иванов Иван')
+        second = Employee.objects.create(full_name='Иванов Пётр')
+        publication.authors_employees.add(first, second)
+        result = smart_search(
+            Publication.objects.all(),
+            'иванов',
+            PUBLICATION_SEARCH_CONFIG,
+            search_in='authors',
+        )
+        self.assertEqual(result.match_type, 'exact')
+        self.assertEqual(result.queryset.count(), 1)
+        self.assertEqual(result.queryset.get().pk, publication.pk)
+
+    def test_four_letter_typo_adaptive_threshold(self):
+        publication = Publication.objects.create(title='Тест', year=2024)
+        result = smart_search(
+            Publication.objects.all(),
+            'тесд',
+            PUBLICATION_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'fuzzy')
+        self.assertEqual(result.queryset.get().pk, publication.pk)
+
+    def test_duplicate_words_in_typo_query(self):
+        publication = Publication.objects.create(title='Привет мир', year=2024)
+        result = smart_search(
+            Publication.objects.all(),
+            'превет превет',
+            PUBLICATION_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'fuzzy')
+        self.assertEqual(result.queryset.get().pk, publication.pk)
+
+    def test_doi_typo_is_disabled(self):
+        Equipment.objects.create(
+            title='Прибор',
+            description='Описание',
+            doi='10.1000/abc123',
+        )
+        result = smart_search(
+            Equipment.objects.all(),
+            '10.1000/abc124',
+            EQUIPMENT_SEARCH_CONFIG,
+            search_in='doi',
+        )
+        self.assertIsNone(result.match_type)
+        self.assertEqual(result.queryset.count(), 0)
+
+    def test_layout_variant_priority_first_wins(self):
+        first = Equipment.objects.create(
+            title='Привет!',
+            description='Описание',
+        )
+        Equipment.objects.create(
+            title='Привет1',
+            description='Описание',
+        )
+        result = smart_search(
+            Equipment.objects.all(),
+            'ghbdtn!',
+            EQUIPMENT_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'layout')
+        self.assertEqual(result.used_query, 'привет!')
+        self.assertEqual(
+            list(result.queryset.values_list('pk', flat=True)),
+            [first.pk],
+        )
+
+    def test_publication_m2m_signal_updates_search_text(self):
+        publication = Publication.objects.create(title='Статья', year=2024)
+        employee = Employee.objects.create(full_name='Иванов Иван')
+        publication.authors_employees.add(employee)
+        publication.refresh_from_db()
+        self.assertIn('иванов', publication.search_text)
+
+        publication.authors_employees.remove(employee)
+        publication.refresh_from_db()
+        self.assertNotIn('иванов', publication.search_text)
+
+    def test_employee_privacy_contacts_in_search_text(self):
+        employee = Employee.objects.create(
+            full_name='Иванов Иван',
+            email='secret@example.com',
+            phone='+79990000000',
+            show_email=False,
+            show_phone=False,
+        )
+        self.assertNotIn('secret@example.com', employee.search_text)
+        self.assertNotIn('+79990000000', employee.search_text)
+
+        employee.show_email = True
+        employee.save()
+        employee.refresh_from_db()
+        self.assertIn('secret@example.com', employee.search_text)
 
     def test_publication_multiword_ranked_by_title(self):
         title_match = Publication.objects.create(
@@ -435,6 +598,13 @@ class SearchApiTests(TestCase):
         self.assertEqual(response.json()['search_in'], 'all')
         self.assertEqual(response.json()['count'], 1)
 
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': 'delta', 'search_in': 'authors,title'},
+        )
+        self.assertEqual(response.json()['search_in'], 'title,authors')
+        self.assertEqual(response.json()['count'], 1)
+
     def test_equipment_and_employee_search_in_areas(self):
         response = self.client.get(
             '/api/v1/equipment/search/',
@@ -467,6 +637,20 @@ class SearchApiTests(TestCase):
         data = response.json()
         self.assertEqual(data['count'], 1)
         self.assertEqual(data['results'][0]['id'], self.publication.id)
+
+    def test_publication_search_with_ordering(self):
+        old = Publication.objects.create(title='Alpha Old', year=2020)
+        response = self.client.get(
+            '/api/v1/publications/search/',
+            {'q': 'alpha', 'ordering': 'year'},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data['count'], 2)
+        self.assertEqual(
+            [item['id'] for item in data['results']],
+            [old.id, self.publication.id],
+        )
 
     def test_empty_query_and_pagination(self):
         Publication.objects.bulk_create(
