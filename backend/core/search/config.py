@@ -61,7 +61,7 @@ PUBLICATION_SEARCH_CONFIG = SearchConfig(
     author_fields=['authors_employees__full_name', 'external_authors'],
     doi_fields=['doi'],
     typo_fields=['search_text'],
-    secondary_ordering=('-year', '-created_at'),
+    secondary_ordering=('title',),
     enable_code_search=False,
 )
 

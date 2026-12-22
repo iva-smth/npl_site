@@ -652,6 +652,20 @@ class SearchApiTests(TestCase):
             [old.id, self.publication.id],
         )
 
+    def test_publications_default_ordering_is_title_asc(self):
+        Publication.objects.create(title='Zeta study', year=2020)
+        Publication.objects.create(title='Beta study', year=2024)
+
+        response = self.client.get('/api/v1/publications/')
+        self.assertEqual(response.status_code, 200)
+        titles = [item['title'] for item in response.json()['results']]
+        self.assertEqual(titles, sorted(titles))
+
+        response = self.client.get('/api/v1/publications/search/', {'q': ''})
+        self.assertEqual(response.status_code, 200)
+        titles = [item['title'] for item in response.json()['results']]
+        self.assertEqual(titles, sorted(titles))
+
     def test_empty_query_and_pagination(self):
         Publication.objects.bulk_create(
             [

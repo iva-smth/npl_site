@@ -147,13 +147,12 @@ export function PublicationFilters({
 
         <FilterGroup title="Сортировка">
           <select
-            value={ordering || 'default'}
+            value={ordering || 'title'}
             onChange={(e) =>
-              onOrderingChange(e.target.value === 'default' ? null : e.target.value)
+              onOrderingChange(e.target.value === 'title' ? null : e.target.value)
             }
             className="w-full p-2 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-primary outline-none text-sm"
           >
-            <option value="default">По умолчанию (новые)</option>
             <option value="title">По названию (А-Я)</option>
             <option value="-title">По названию (Я-А)</option>
             <option value="year">По году (старые сначала)</option>

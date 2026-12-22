@@ -18,7 +18,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
 
     search_fields = ['title', 'external_authors', 'authors_employees__full_name', 'doi', 'abstract']
     ordering_fields = ['year', 'title', 'created_at']
-    ordering = ['-year', '-created_at']
+    ordering = ['title']
 
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -28,7 +28,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return Publication.objects.select_related(
             'direction'
-        ).prefetch_related('authors_employees').order_by('-year', '-created_at')
+        ).prefetch_related('authors_employees').order_by('title')
 
     @action(detail=False, methods=['get'])
     def years(self, request):

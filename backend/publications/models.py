@@ -42,7 +42,7 @@ class Publication(models.Model):
     class Meta:
         verbose_name = "Публикация"
         verbose_name_plural = "Публикации"
-        ordering = ['-year', '-created_at']
+        ordering = ['title']
 
     def save(self, *args, **kwargs):
         if not self.slug:
