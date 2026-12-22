@@ -64,7 +64,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
                 'used_query': result.used_query,
                 'match_type': result.match_type,
                 'is_approximate': result.is_approximate,
-                'search_in': search_in,
+                'search_in': result.search_in or search_in,
                 'count': paginated.data['count'],
                 'next': paginated.data.get('next'),
                 'previous': paginated.data.get('previous'),
@@ -77,7 +77,7 @@ class PublicationViewSet(viewsets.ReadOnlyModelViewSet):
             'used_query': result.used_query,
             'match_type': result.match_type,
             'is_approximate': result.is_approximate,
-            'search_in': search_in,
+            'search_in': result.search_in or search_in,
             'count': result.queryset.count(),
             'results': serializer.data,
         })

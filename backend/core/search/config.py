@@ -35,8 +35,15 @@ class SearchConfig:
 EQUIPMENT_SEARCH_CONFIG = SearchConfig(
     exact_fields=[
         'title',
+        'description',
+        'specs',
+        'doi',
     ],
+    title_fields=['title'],
+    body_fields=['description', 'specs'],
+    doi_fields=['doi'],
     typo_fields=['search_text'],
+    secondary_ordering=('title',),
     enable_code_search=True,
     code_fields=['search_text'],
 )
@@ -61,8 +68,16 @@ PUBLICATION_SEARCH_CONFIG = SearchConfig(
 EMPLOYEE_SEARCH_CONFIG = SearchConfig(
     exact_fields=[
         'full_name',
+        'position__title',
         'search_text',
     ],
+    title_fields=['full_name'],
     typo_fields=['search_text'],
+    secondary_ordering=(
+        'position__order',
+        'direction__order',
+        'group__title',
+        'full_name',
+    ),
     enable_code_search=False,
 )

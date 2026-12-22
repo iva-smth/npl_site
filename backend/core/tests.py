@@ -19,7 +19,7 @@ from core.search.normalizer import (
 )
 from equipment.models import Equipment
 from publications.models import Publication
-from team.models import Employee
+from team.models import Employee, Position
 
 
 class NormalizerTests(SimpleTestCase):
@@ -68,6 +68,10 @@ class LayoutTests(SimpleTestCase):
         self.assertIn('привет!', variants)
         self.assertIn('ghbdtn1', variants)
 
+    def test_layout_variants_combined_layout_and_shift(self):
+        variants = get_layout_variants('GHBDTN!', max_variants=6)
+        self.assertIn('привет1', variants)
+
     def test_layout_variants_deterministic_and_limited(self):
         first = get_layout_variants('ghbdtn! test@2024', max_variants=5)
         second = get_layout_variants('ghbdtn! test@2024', max_variants=5)
@@ -108,6 +112,44 @@ class SmartSearchTests(TestCase):
         self.assertEqual(result.match_type, 'fuzzy')
         self.assertEqual(result.queryset.get().pk, publication.pk)
 
+    def test_publication_multiword_ranked_by_title(self):
+        title_match = Publication.objects.create(
+            title='Quantum modern optics',
+            year=2024,
+        )
+        other_match = Publication.objects.create(
+            title='Optics devices',
+            abstract='quantum theory',
+            year=2024,
+        )
+        result = smart_search(
+            Publication.objects.all(),
+            'quantum optics',
+            PUBLICATION_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'multiword')
+        self.assertEqual(
+            list(result.queryset.values_list('pk', flat=True)),
+            [title_match.pk, other_match.pk],
+        )
+
+    def test_effective_search_in_reported(self):
+        result = smart_search(
+            Publication.objects.all(),
+            'нет такого запроса',
+            PUBLICATION_SEARCH_CONFIG,
+            search_in='unknown',
+        )
+        self.assertEqual(result.search_in, 'all')
+
+        result = smart_search(
+            Publication.objects.all(),
+            'нет такого запроса',
+            PUBLICATION_SEARCH_CONFIG,
+            search_in='title,authors',
+        )
+        self.assertEqual(result.search_in, 'title,authors')
+
     def test_publication_multiword_with_external_author(self):
         publication = Publication.objects.create(
             title='Квантовая оптика',
@@ -140,8 +182,33 @@ class SmartSearchTests(TestCase):
         self.assertEqual(result.match_type, 'layout')
         self.assertEqual(result.queryset.get().pk, equipment.pk)
 
+    def test_equipment_description_search(self):
+        equipment = Equipment.objects.create(
+            title='Микроскоп',
+            description='Оптический прибор для лаборатории',
+        )
+        result = smart_search(
+            Equipment.objects.all(),
+            'оптический лаборатории',
+            EQUIPMENT_SEARCH_CONFIG,
+        )
+        self.assertEqual(result.match_type, 'multiword')
+        self.assertEqual(result.queryset.get().pk, equipment.pk)
+
     def test_employee_typo(self):
         employee = Employee.objects.create(full_name='Иванов Иван')
         result = smart_search(Employee.objects.all(), 'иваноф', EMPLOYEE_SEARCH_CONFIG)
         self.assertEqual(result.match_type, 'fuzzy')
         self.assertEqual(result.queryset.get().pk, employee.pk)
+
+    def test_employee_position_search_and_update(self):
+        position = Position.objects.create(title='Доцент', order=1)
+        employee = Employee.objects.create(full_name='Петров Пётр', position=position)
+        result = smart_search(Employee.objects.all(), 'доцент', EMPLOYEE_SEARCH_CONFIG)
+        self.assertEqual(result.match_type, 'exact')
+        self.assertEqual(result.queryset.get().pk, employee.pk)
+
+        position.title = 'Профессор'
+        position.save()
+        employee.refresh_from_db()
+        self.assertIn('профессор', employee.search_text)

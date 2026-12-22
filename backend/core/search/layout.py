@@ -97,6 +97,26 @@ def _generate_layout_maps() -> Tuple[Dict[str, str], Dict[str, str]]:
 
 LAYOUT_MAP_EN_TO_RU, LAYOUT_MAP_RU_TO_EN = _generate_layout_maps()
 
+
+def _generate_shift_to_base() -> Dict[str, str]:
+    """Маппинг Shift/Caps-варианта символа на его базовый (без Shift) символ."""
+    shift_to_base: Dict[str, str] = {}
+    for en_lower, en_upper, ru_lower, ru_upper in _PHYSICAL_KEYS:
+        for shifted, base in ((en_upper, en_lower), (ru_upper, ru_lower)):
+            if shifted and shifted != base and shifted not in shift_to_base:
+                shift_to_base[shifted] = base
+    return shift_to_base
+
+
+SHIFT_TO_BASE = _generate_shift_to_base()
+
+
+def convert_shift(text: str) -> str:
+    """Снимает зажатый Shift/Caps: uppercase → lower, Shift-символ → базовый."""
+    if not text:
+        return text
+    return ''.join(SHIFT_TO_BASE.get(ch, ch) for ch in text)
+
 # ============================================================================
 # Автоматическая генерация альтернатив символов
 # ============================================================================
@@ -310,9 +330,13 @@ def _get_layout_variants_cached(query: str, max_variants: int) -> Tuple[str, ...
     # 1. Конвертация всей строки целиком
     direction = detect_layout_direction(q)
     if direction:
-        _add(convert_layout(q, direction))
+        converted = convert_layout(q, direction)
+        _add(converted)
+        # Комбинация: неверная раскладка + зажатый Shift
+        _add(convert_shift(converted))
 
-    # 2. Снятие зажатого Shift/Caps для букв
+    # 2. Снятие зажатого Shift/Caps
+    _add(convert_shift(q))
     _add(q.lower())
 
     # 3. Пословная конвертация для смешанной раскладки

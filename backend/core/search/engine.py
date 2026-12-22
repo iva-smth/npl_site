@@ -34,6 +34,10 @@ class SearchResult:
     used_query: str | None = None
     match_type: str | None = None
     is_approximate: bool = False
+    search_in: str | None = None
+
+
+_SEARCH_IN_ORDER = ('title', 'abstract', 'authors', 'doi')
 
 
 def _parse_search_in(search_in: str, config: SearchConfig) -> set[str]:
@@ -62,6 +66,13 @@ def _parse_search_in(search_in: str, config: SearchConfig) -> set[str]:
             valid.add(p)
 
     return valid if valid else {'all'}
+
+
+def _format_search_in(modes: set[str]) -> str:
+    """Каноническое строковое представление фактически применённых областей."""
+    if 'all' in modes:
+        return 'all'
+    return ','.join(m for m in _SEARCH_IN_ORDER if m in modes)
 
 
 def _dedupe_fields(fields: list[str]) -> list[str]:
@@ -164,10 +175,15 @@ def smart_search(
         raise ValueError('smart_search: queryset must not be None')
 
     q = query.strip()
-    if not q:
-        return SearchResult(queryset=queryset.distinct(), query=query)
-
     modes = _parse_search_in(search_in, config)
+    effective_search_in = _format_search_in(modes)
+    if not q:
+        return SearchResult(
+            queryset=queryset.distinct(),
+            query=query,
+            search_in=effective_search_in,
+        )
+
     active_fields = _get_active_fields(modes, config)
     rank_fields = (
         config.title_fields if _should_rank_by_title(modes, rank_by_title) else []
@@ -187,12 +203,19 @@ def smart_search(
             used_query=None,
             match_type='exact',
             is_approximate=False,
+            search_in=effective_search_in,
         )
 
     # === Ступень 2: multi-word exact (все слова должны встретиться) ===
     words = q_norm.split()
     if len(words) > 1:
-        qs = _match_all_words(queryset, active_fields, words)
+        qs = _match_all_words(
+            queryset,
+            active_fields,
+            words,
+            title_fields=rank_fields,
+            secondary_ordering=config.secondary_ordering,
+        )
         if qs.exists():
             return SearchResult(
                 queryset=qs.distinct(),
@@ -200,6 +223,7 @@ def smart_search(
                 used_query=q,
                 match_type='multiword',
                 is_approximate=True,
+                search_in=effective_search_in,
             )
 
     # === Ступень 3: поиск по коду ===
@@ -208,7 +232,14 @@ def smart_search(
         if code:
             letters, digits = code
             code_fields = _resolve_code_fields(config, modes)
-            qs = _match_code(queryset, code_fields, letters, digits)
+            qs = _match_code(
+                queryset,
+                code_fields,
+                letters,
+                digits,
+                title_fields=rank_fields,
+                secondary_ordering=config.secondary_ordering,
+            )
             if qs.exists():
                 return SearchResult(
                     queryset=qs.distinct(),
@@ -216,6 +247,7 @@ def smart_search(
                     used_query=q,
                     match_type='code',
                     is_approximate=True,
+                    search_in=effective_search_in,
                 )
 
     # === Ступень 4: опечатки (pg_trgm, пословно) ===
@@ -227,6 +259,7 @@ def smart_search(
             used_query=None,
             match_type='fuzzy',
             is_approximate=True,
+            search_in=effective_search_in,
         )
 
     # === Ступень 5: варианты раскладки / Shift / Caps ===
@@ -252,6 +285,7 @@ def smart_search(
                 used_query=variant,
                 match_type='layout',
                 is_approximate=False,
+                search_in=effective_search_in,
             )
         layout_variants_to_try.append((variant, v_norm))
 
@@ -265,6 +299,7 @@ def smart_search(
                 used_query=variant,
                 match_type='fuzzy',
                 is_approximate=True,
+                search_in=effective_search_in,
             )
 
     # Ничего не найдено
@@ -272,6 +307,7 @@ def smart_search(
         queryset=queryset.none(),
         query=query,
         match_type=None,
+        search_in=effective_search_in,
     )
 
 
@@ -399,16 +435,44 @@ def _typo_search(
     return qs.order_by(*order_fields)
 
 
-def _match_code(queryset: QuerySet, fields: list[str], letters: str, digits: str) -> QuerySet:
+def _match_code(
+    queryset: QuerySet,
+    fields: list[str],
+    letters: str,
+    digits: str,
+    title_fields: list[str] | tuple[str, ...] = (),
+    secondary_ordering: tuple[str, ...] = (),
+) -> QuerySet:
     """Поиск по коду: компактная нормализованная форма кода в одном из полей."""
     compact = letters + digits
     q = Q()
     for field_name in fields:
         q |= Q(**{f'{field_name}__icontains': compact})
-    return queryset.filter(q)
+    qs = queryset.filter(q)
+
+    if title_fields:
+        whens = [
+            When(**{f'{field_name}__icontains': compact}, then=Value(1))
+            for field_name in title_fields
+        ]
+        qs = qs.annotate(
+            _title_match=Case(
+                *whens, default=Value(0), output_field=IntegerField()
+            )
+        ).order_by('-_title_match', *secondary_ordering)
+    elif secondary_ordering:
+        qs = qs.order_by(*secondary_ordering)
+
+    return qs
 
 
-def _match_all_words(queryset: QuerySet, fields: list[str], words: list[str]) -> QuerySet:
+def _match_all_words(
+    queryset: QuerySet,
+    fields: list[str],
+    words: list[str],
+    title_fields: list[str] | tuple[str, ...] = (),
+    secondary_ordering: tuple[str, ...] = (),
+) -> QuerySet:
     """Все слова запроса должны встретиться (AND по словам, OR по полям)."""
     q_combined = Q()
     for word in words:
@@ -421,4 +485,27 @@ def _match_all_words(queryset: QuerySet, fields: list[str], words: list[str]) ->
         q_combined &= q_word
     if not q_combined:
         return queryset.none()
-    return queryset.filter(q_combined)
+    qs = queryset.filter(q_combined)
+
+    if title_fields:
+        title_combined = Q()
+        has_words = False
+        for word in words:
+            if len(word) < 2:
+                continue
+            has_words = True
+            title_word_q = Q()
+            for value in _search_values(word):
+                for field_name in title_fields:
+                    title_word_q |= Q(**{f'{field_name}__icontains': value})
+            title_combined &= title_word_q
+        if has_words and title_combined:
+            qs = qs.annotate(
+                _title_match=Case(
+                    When(title_combined, then=Value(1)),
+                    default=Value(0),
+                    output_field=IntegerField(),
+                )
+            ).order_by('-_title_match', *secondary_ordering)
+
+    return qs

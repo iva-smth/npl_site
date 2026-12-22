@@ -9,6 +9,9 @@ def update_equipment_search_text(instance, **kwargs):
     """Обновляет нормализованный search_text при сохранении Equipment"""
     parts = [
         instance.title or '',
+        instance.description or '',
+        instance.specs or '',
+        instance.doi or '',
     ]
 
     # Извлекаем буквенно-цифровой код из title
