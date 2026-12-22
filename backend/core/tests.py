@@ -1,5 +1,8 @@
+import json
 from io import StringIO
+from pathlib import Path
 
+from django.conf import settings
 from django.core.management import call_command
 from django.db import connection
 from django.test import SimpleTestCase, TestCase
@@ -518,6 +521,41 @@ class SmartSearchTests(TestCase):
         position.save()
         employee.refresh_from_db()
         self.assertIn('профессор', employee.search_text)
+
+
+class FixtureDataTests(TestCase):
+    def test_all_fixtures_are_valid_json(self):
+        fixtures_dir = Path(settings.BASE_DIR) / 'fixtures'
+        fixture_paths = sorted(fixtures_dir.glob('*/*.json'))
+        self.assertTrue(fixture_paths)
+        for path in fixture_paths:
+            with self.subTest(fixture=str(path)):
+                with open(path, encoding='utf-8') as fixture_file:
+                    data = json.load(fixture_file)
+                self.assertIsInstance(data, list)
+
+    def test_all_non_empty_fixtures_are_loadable(self):
+        fixtures_dir = Path(settings.BASE_DIR) / 'fixtures'
+        fixture_files = [
+            'research/initial_data.json',
+            'team/initial_data.json',
+            'equipment/initial_data.json',
+            'publications/initial_data.json',
+        ]
+        for relative_path in fixture_files:
+            with self.subTest(fixture=relative_path):
+                call_command(
+                    'loaddata',
+                    str(fixtures_dir / relative_path),
+                    verbosity=0,
+                )
+
+        self.assertEqual(Publication.objects.count(), 20)
+        self.assertEqual(Equipment.objects.count(), 12)
+        self.assertEqual(Employee.objects.count(), 6)
+        self.assertFalse(Publication.objects.filter(search_text='').exists())
+        self.assertFalse(Equipment.objects.filter(search_text='').exists())
+        self.assertFalse(Employee.objects.filter(search_text='').exists())
 
 
 class SearchApiTests(TestCase):
